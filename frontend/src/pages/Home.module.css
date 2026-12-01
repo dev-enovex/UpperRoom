@@ -2,7 +2,7 @@
 .hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 48%,#c9a54225,transparent 36%);pointer-events:none}
 .heroInner{max-width:1250px;width:100%;margin:auto;padding:85px 30px;position:relative;z-index:2}
 .eyebrow,.kicker{font-size:10px;letter-spacing:.24em;color:#d9bd69;font-weight:700}
-.hero h1{font:600 clamp(43px,6vw,70px)/1.08 'Playfair Display',serif;letter-spacing:-.035em;margin:24px 0;max-width:760px}
+.hero h1{font:600 clamp(43px,6vw,70px)/1.08 'Cormorant Garamond',serif;letter-spacing:-.035em;margin:24px 0;max-width:760px}
 .hero h1 em,.intro h2 em,.sectionHead h2 em,.callout h2 em{color:#dfc16a;font-weight:500}
 .lead{max-width:650px;color:#c2c8d5;font-size:15px;line-height:1.9; text-align: justify;}
 .buttons{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
@@ -12,18 +12,18 @@
 .heroLogo{position:absolute;z-index:1;right:4%;top:50%;transform:translateY(-50%);width:min(36vw,430px);opacity:.98}
 .heroLogo img{width:100%;height:auto;display:block}
 .intro{max-width:1160px;margin:auto;padding:92px 24px;display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}
-.intro h2,.sectionHead h2,.callout h2{font:600 clamp(32px,4vw,47px)/1.2 'Playfair Display',serif;color:#17213b;margin:18px 0}
+.intro h2,.sectionHead h2,.callout h2{font:600 clamp(32px,4vw,47px)/1.2 'Cormorant Garamond',serif;color:#17213b;margin:18px 0}
 .intro h2 em,.sectionHead h2 em{color:#ad8731}
 .intro p,.sectionHead p,.callout p{color:#687083;line-height:1.9;font-size:14px}
 .textLink{display:inline-flex;align-items:center;gap:8px;color:#8a6a23;font-weight:700;font-size:12px;margin-top:14px}
 .mission{background:#f4f1e8;padding:75px 24px;text-align:center}
-.mission blockquote{max-width:900px;margin:25px auto 0;color:#202b43;font:500 clamp(22px,3vw,32px)/1.55 'Playfair Display',serif}
+.mission blockquote{max-width:900px;margin:25px auto 0;color:#202b43;font:500 clamp(22px,3vw,32px)/1.55 'Cormorant Garamond',serif}
 .pillars,.initiatives{max-width:1160px;margin:auto;padding:90px 24px}
 .sectionHead{max-width:720px;margin-bottom:40px}
 .pillarGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e9e4d8;border:1px solid #e9e4d8}
 .pillarGrid article{background:#fff;padding:28px;min-height:190px}
 .pillarGrid article span{font-size:10px;color:#b08b37;letter-spacing:.15em}
-.pillarGrid h3,.initiativeGrid h3{font:600 21px 'Playfair Display';color:#17213b;margin:16px 0 9px}
+.pillarGrid h3,.initiativeGrid h3{font:600 21px 'Cormorant Garamond';color:#17213b;margin:16px 0 9px}
 .pillarGrid p,.initiativeGrid p{font-size:13px;line-height:1.8;color:#70788a;margin:0}
 .initiatives{padding-top:30px}
 .initiativeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
@@ -39,7 +39,7 @@
 @media(max-width:420px){.pillarGrid,.initiativeGrid{grid-template-columns:1fr}}
 
 /* Image-led homepage hero, matching the visual language of the supplied reference. */
-.hero{background-image:linear-gradient(90deg,rgba(8,15,29,.88) 0%,rgba(8,15,29,.58) 54%,rgba(8,15,29,.18) 100%),url('/gallery/soar-summit-16.jpg');background-size:cover;background-position:center 42%;}
+.hero{background-image:linear-gradient(90deg,rgba(8,15,29,.88) 0%,rgba(8,15,29,.58) 54%,rgba(8,15,29,.18) 100%),url('/gallery/soar-summit-18.jpg');background-size:cover;background-position:center 42%;}
 .hero:after{background:linear-gradient(0deg,rgba(8,15,29,.16),transparent 55%)}
 .heroLogo{display:none}
 @media(max-width:650px){.hero{min-height:540px;background-position:48% center}.heroInner{padding:72px 20px}.hero h1{font-size:clamp(39px,11vw,54px)}.lead{font-size:14px}}

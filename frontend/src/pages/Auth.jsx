@@ -30,12 +30,22 @@ export default function Auth() {
     setError('');
 
     try {
+            let signedInUser;
+
       if (mode === 'login') {
-        await login({ email: form.email, password: form.password });
+        signedInUser = await login({
+          email: form.email,
+          password: form.password,
+        });
       } else {
-        await register(form);
+        signedInUser = await register(form);
       }
-      navigate('/dashboard');
+
+      if (signedInUser?.role === 'admin') {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||

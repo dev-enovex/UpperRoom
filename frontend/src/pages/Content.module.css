@@ -1,18 +1,18 @@
 .page{max-width:1120px;margin:auto;padding:82px 24px 105px;min-height:580px}
 .kicker{font-size:10px;letter-spacing:.23em;color:#ad8731;font-weight:700; text-align: justify;}
-.page h1{font:600 clamp(40px,6.4vw,68px)/1.15 'Playfair Display';color:#17213b;margin:18px 0 16px}
+.page h1{font:600 clamp(40px,6.4vw,68px)/1.15 'Cormorant Garamond';color:#17213b;margin:18px 0 16px}
 .page h1 em{color:#ad8731;font-weight:500}
 .lead{font-size:17px;line-height:1.8;color:#737b8c;max-width:10000px; text-align: justify;}
 .prose{max-width:10000px;margin-top:40px; text-align: justify;}
-.prose h2{font:600 27px 'Playfair Display';color:#17213b;margin:42px 0 12px}
+.prose h2{font:600 27px 'Cormorant Garamond';color:#17213b;margin:42px 0 12px}
 .prose p{color:#687083;line-height:1.95;font-size:14px;margin:0 0 17px}
-.prose blockquote{border-left:3px solid #c6a247;padding:8px 0 8px 22px;margin:28px 0;color:#27334c;font:500 21px/1.6 'Playfair Display'}
+.prose blockquote{border-left:3px solid #c6a247;padding:8px 0 8px 22px;margin:28px 0;color:#27334c;font:500 21px/1.6 'Cormorant Garamond'}
 .inlineLinks{display:flex;gap:22px;flex-wrap:wrap;margin-top:35px!important}
 .inlineLinks a,.prose a{color:#8a6a23;font-weight:700}
 .pillarList{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
 .pillarList article{display:flex;gap:20px;padding:24px;background:#f6f4ee}
 .pillarList article>span,.number{font-size:10px;letter-spacing:.16em;color:#b08b37;font-weight:700;white-space:nowrap}
-.pillarList h3{font:600 20px 'Playfair Display';color:#17213b;margin:0 0 8px}
+.pillarList h3{font:600 20px 'Cormorant Garamond';color:#17213b;margin:0 0 8px}
 .pillarList p{font-size:13px;line-height:1.8;color:#70788a;margin:0}
 
 /* INITIATIVES SECTION */
@@ -114,7 +114,7 @@
 }
 
 .initiativeList h2 {
-  font: 600 28px/1.3 'Playfair Display', Georgia, serif;
+  font: 600 28px/1.3 'Cormorant Garamond', Georgia, serif;
   color: #17213b;
   margin: 0 0 15px;
 }
@@ -270,7 +270,7 @@
   font-size: 9px;
   letter-spacing: 0.2em;
 }
-.profileMonogram span{font:700 9px 'DM Sans';letter-spacing:.2em;margin-top:12px}
+.profileMonogram span{font:700 9px 'Manrope';letter-spacing:.2em;margin-top:12px}
 .profileLayout .prose {
   display: block;
   width: 100%;
@@ -288,18 +288,18 @@
 .profileLayout .prose h2 {
   margin: 0 0 18px;
   color: #17213b;
-  font: 600 29px/1.35 'Playfair Display', Georgia, serif;
+  font: 600 29px/1.35 'Cormorant Garamond', Georgia, serif;
 }
 .connectGrid,.partnerGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:48px}
 .connectGrid article,.partnerGrid article{padding:28px;background:#f6f4ee;position:relative}
 .connectGrid article>span,.partnerGrid article>span{position:absolute;right:22px;top:20px;color:#b08b37;font-size:10px;letter-spacing:.16em}
 .connectGrid svg,.partnerGrid svg{color:#a9842d;width:28px;height:28px}
-.connectGrid h2{font:600 23px 'Playfair Display';color:#17213b;margin:18px 0 10px}
+.connectGrid h2{font:600 23px 'Cormorant Garamond';color:#17213b;margin:18px 0 10px}
 .connectGrid p,.partnerGrid p{font-size:13px;line-height:1.85;color:#70788a}
 .partnerGrid{grid-template-columns:repeat(3,1fr)}
-.partnerGrid h3{font:600 20px 'Playfair Display';color:#17213b;margin:15px 0 8px}
+.partnerGrid h3{font:600 20px 'Cormorant Garamond';color:#17213b;margin:15px 0 8px}
 .partnerClosing{background:#10182d;color:white;padding:38px;margin-top:45px; }
-.partnerClosing h2{font:600 29px 'Playfair Display';margin:0 0 14px}
+.partnerClosing h2{font:600 29px 'Cormorant Garamond';margin:0 0 14px}
 .partnerClosing p{font-size:14px;line-height:1.8;color:#c6cad4;max-width:10000px; text-align: justify;}
 .partnerClosing a{color:#e3c66f}
 
@@ -420,7 +420,7 @@
 
 /* Full-width editorial banner used consistently across the public information pages. */
 .pageHero{position:relative;left:50%;transform:translateX(-50%);width:100vw;min-height:225px;padding:54px max(24px,calc((100vw - 1120px)/2));display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:linear-gradient(90deg,rgba(9,16,31,.88),rgba(9,16,31,.28)),url('/gallery/mug.jpg') center 42%/cover no-repeat;color:#fff;margin:-82px 0 55px}
-.pageHero .kicker{color:#e2c66f}.pageHero h1{font:600 clamp(34px,4.2vw,54px)/1.12 'Playfair Display',serif;color:#fff;margin:12px 0;max-width:780px}.pageHero h1 em{color:#e2c66f}.pageHero .lead{max-width:760px;color:#e0e3e9;font-size:14px;line-height:1.75;margin:0}
+.pageHero .kicker{color:#e2c66f}.pageHero h1{font:600 clamp(34px,4.2vw,54px)/1.12 'Cormorant Garamond',serif;color:#fff;margin:12px 0;max-width:780px}.pageHero h1 em{color:#e2c66f}.pageHero .lead{max-width:760px;color:#e0e3e9;font-size:14px;line-height:1.75;margin:0}
 .page> .prose,.page> .pillarList,.page> .page> .profileLayout,.page> .connectGrid,.page> .partnerGrid,.page> .partnerClosing{position:relative}
 @media(max-width:760px){.pageHero{min-height:190px;padding:42px 20px;margin:-65px 0 38px}.pageHero h1{font-size:clamp(32px,9vw,43px)}.pageHero .lead{font-size:13px}.page{padding-top:65px}}
 @media(max-width:420px){.pageHero{padding-inline:17px}.pageHero h1{font-size:32px}}

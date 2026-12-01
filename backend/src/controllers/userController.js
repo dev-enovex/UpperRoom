@@ -1,0 +1,166 @@
+
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
+import User from '../models/User.js';
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// GET /api/users
+export async function listUsers(req, res) {
+  try {
+    const search = String(req.query.search || '').trim();
+    const filter = {};
+
+    if (search) {
+      const pattern = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [
+        { firstName: pattern },
+        { lastName: pattern },
+        { email: pattern },
+      ];
+    }
+
+    const [users, totalUsers, totalAdmins, totalAttendees] =
+      await Promise.all([
+        User.find(filter)
+          .select('firstName lastName email phone role isVerified isActive createdAt')
+          .sort({ createdAt: -1 })
+          .limit(500)
+          .lean(),
+
+        User.countDocuments({ isActive: { $ne: false } }),
+        User.countDocuments({ role: 'admin', isActive: { $ne: false } }),
+        User.countDocuments({ role: 'attendee', isActive: { $ne: false } }),
+      ]);
+
+    return res.json({
+      users,
+      stats: { totalUsers, totalAdmins, totalAttendees },
+    });
+  } catch (error) {
+    console.error('List users error:', error.message);
+    return res.status(500).json({
+      message: 'Unable to load registered users.',
+    });
+  }
+}
+
+// PATCH /api/users/:id/role
+export async function updateUserRole(req, res) {
+  try {
+    const { id } = req.params;
+    const { role } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid user ID.' });
+    }
+
+    if (!['admin', 'attendee'].includes(role)) {
+      return res.status(400).json({
+        message: 'Role must be admin or attendee.',
+      });
+    }
+
+    const targetUser = await User.findById(id);
+
+    if (!targetUser || targetUser.isActive === false) {
+      return res.status(404).json({ message: 'Active user not found.' });
+    }
+
+    if (targetUser.role === role) {
+      return res.json({ message: 'The user already has this role.' });
+    }
+
+    if (targetUser.role === 'admin' && role === 'attendee') {
+      const adminCount = await User.countDocuments({
+        role: 'admin',
+        isActive: { $ne: false },
+      });
+
+      if (adminCount <= 1) {
+        return res.status(409).json({
+          message: 'You cannot remove the last administrator.',
+        });
+      }
+    }
+
+    targetUser.role = role;
+    await targetUser.save();
+
+    return res.json({
+      message: role === 'admin'
+        ? 'User has been promoted to administrator.'
+        : 'Administrator access has been removed.',
+    });
+  } catch (error) {
+    console.error('Update user role error:', error.message);
+    return res.status(500).json({
+      message: 'Unable to update the user role.',
+    });
+  }
+}
+
+// DELETE /api/users/:id
+// Anonymise and deactivate an account while preserving its records.
+export async function deleteUser(req, res) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid user ID.' });
+    }
+
+    if (String(req.user._id) === String(id)) {
+      return res.status(403).json({
+        message: 'You cannot delete your own administrator account.',
+      });
+    }
+
+    const targetUser = await User.findById(id);
+
+    if (!targetUser || targetUser.isActive === false) {
+      return res.status(404).json({
+        message: 'Active user not found.',
+      });
+    }
+
+    if (targetUser.role === 'admin') {
+      const adminCount = await User.countDocuments({
+        role: 'admin',
+        isActive: { $ne: false },
+      });
+
+      if (adminCount <= 1) {
+        return res.status(409).json({
+          message: 'You cannot delete the last administrator.',
+        });
+      }
+    }
+
+    // Keep the database ID so existing tickets, orders and
+    // Academy enrolments remain connected to this account.
+    const privatePassword = randomBytes(48).toString('hex');
+
+    targetUser.firstName = 'Deactivated';
+    targetUser.lastName = 'Account';
+    targetUser.email = `deactivated-${targetUser._id}@accounts.invalid`;
+    targetUser.phone = '';
+    targetUser.password = await bcrypt.hash(privatePassword, 12);
+    targetUser.isVerified = false;
+    targetUser.isActive = false;
+
+    await targetUser.save();
+
+    return res.json({
+      message: 'Account deactivated and personal details anonymised. Existing event and payment records have been preserved.',
+    });
+  } catch (error) {
+    console.error('Delete user error:', error.message);
+    return res.status(500).json({
+      message: 'Unable to deactivate this account.',
+    });
+  }
+}

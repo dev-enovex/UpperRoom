@@ -6,7 +6,9 @@ const schema = new mongoose.Schema({
  subcategory:{type:String,required:true},
  description:{type:String,default:''},
  coverImage:{type:String,default:''},
- fileUrl:{type:String,required:true},
+ fileUrl:{type:String,default:''},
+ filePath:{type:String,default:''},
+ originalFileName:{type:String,default:''},
  published:{type:Boolean,default:true},
  createdBy:{type:mongoose.Schema.Types.ObjectId,ref:'User'}
 },{timestamps:true});

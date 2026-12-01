@@ -29,7 +29,7 @@
   max-width: 570px;
   margin: 0;
   color: #fff;
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: 'Manrope', Arial, sans-serif;
   font-size: clamp(38px, 5vw, 50px);
   font-weight: 700;
   line-height: 1.12;
@@ -116,7 +116,7 @@
   outline: none;
   background: #fff;
   color: #17213b;
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: 'Manrope', Arial, sans-serif;
   font-size: 12px;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -142,7 +142,7 @@
   border-radius: 0;
   background: #10182d;
   color: #fff;
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: 'Manrope', Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -183,7 +183,7 @@
 .brandContent span {
   display: block;
   color: #e2c36d;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(54px, 6vw, 66px);
   font-weight: 600;
   letter-spacing: 0.12em;
