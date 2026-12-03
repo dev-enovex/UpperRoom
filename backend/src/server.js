@@ -27,10 +27,9 @@ const app = express();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const profilePhotosDirectory = path.resolve(
-  here,
-  '../uploads/profile-photos'
-);
+const profilePhotosDirectory = process.env.VERCEL
+  ? '/tmp/profile-photos'
+  : path.resolve(here, '../uploads/profile-photos');
 
 app.use(helmet());
 

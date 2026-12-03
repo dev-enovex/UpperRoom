@@ -7,10 +7,9 @@ import { randomUUID } from 'node:crypto';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const uploadDir = path.resolve(
-  here,
-  '../../uploads/profile-photos'
-);
+const uploadDir = process.env.VERCEL
+  ? '/tmp/profile-photos'
+  : path.resolve(here, '../../uploads/profile-photos');
 
 fs.mkdirSync(uploadDir, { recursive: true });
 
