@@ -2,11 +2,11 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import rateLimit from 'express-rate-limit';
-
 import connectDB from './config/db.js';
-
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/authRoutes.js';
 import usersRoutes from './routes/usersRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
@@ -14,17 +14,34 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import ticketRoutes from './routes/ticketRoutes.js';
 import libraryRoutes from './routes/libraryRoutes.js';
 import academyRoutes from './routes/academyRoutes.js';
+import aiTutorRoutes from './routes/aiTutorRoutes.js';
 
 import {
   paystackWebhook,
   flutterwaveWebhook
 } from './controllers/paymentController.js';
 
-dotenv.config();
+
 
 const app = express();
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+const profilePhotosDirectory = path.resolve(
+  here,
+  '../uploads/profile-photos'
+);
+
 app.use(helmet());
+
+app.use(
+  '/uploads/profile-photos',
+  express.static(profilePhotosDirectory, {
+    setHeaders: (res) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+  })
+);
 
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173'
@@ -82,6 +99,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/academy', academyRoutes);
+app.use('/api/academy/ai', aiTutorRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/tickets', ticketRoutes);
@@ -106,6 +124,15 @@ app.use((err, req, res, next) => {
     message: 'Unexpected server error.'
   });
 });
+
+// Start the local server when running outside Vercel.
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log(`UpperRoom SOAR API running on port ${PORT}`);
+  });
+}
 
 // Export the Express application for Vercel.
 export default app;

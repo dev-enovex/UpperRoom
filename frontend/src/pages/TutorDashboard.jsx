@@ -1,0 +1,525 @@
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Users,
+  ClipboardCheck,
+  RefreshCw,
+  GraduationCap,
+  Clock3,
+  CheckCircle2,
+  AlertCircle,
+  Send,
+  ExternalLink,
+  LayoutDashboard,
+  Camera
+} from 'lucide-react';
+
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
+import styles from './TutorDashboard.module.css';
+
+export default function TutorDashboard() {
+  const { user, updateProfilePhoto } = useAuth();
+
+  const [courses, setCourses] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [grades, setGrades] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [saving, setSaving] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState('');
+  const [photoError, setPhotoError] = useState('');
+
+  const photoInputRef = useRef(null);
+
+  const photoBase = (api.defaults.baseURL || '').replace(/\/api\/?$/, '');
+  const photoUrl = user?.profilePhoto
+    ? `${photoBase}${user.profilePhoto}`
+    : '';
+
+  const loadDashboard = useCallback(async (refresh = false) => {
+    if (refresh) setRefreshing(true);
+
+    try {
+      const results = await Promise.all([
+        api.get('/academy/tutor/courses'),
+        api.get('/academy/tutor/submissions')
+      ]);
+
+      setCourses(results[0].data.courses || []);
+      setSubmissions(results[1].data.submissions || []);
+      setError('');
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to load your tutor workspace. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const totalStudents = useMemo(
+    () => courses.reduce((total, course) => total + course.studentCount, 0),
+    [courses]
+  );
+
+  const pendingSubmissions = useMemo(
+    () => submissions.filter(
+      item => item.assessmentType === 'assignment' && item.status !== 'graded'
+    ),
+    [submissions]
+  );
+
+  async function gradeSubmission(submissionId) {
+    const grade = grades[submissionId] || {};
+
+    if (
+      grade.score === undefined ||
+      grade.score === '' ||
+      !Number.isFinite(Number(grade.score)) ||
+      Number(grade.score) < 0
+    ) {
+      setError('Enter a valid score before submitting your grade.');
+      return;
+    }
+
+    setSaving(submissionId);
+    setError('');
+    setMessage('');
+
+    try {
+      const response = await api.patch(
+        `/academy/tutor/submissions/${submissionId}/grade`,
+        {
+          score: Number(grade.score),
+          feedback: grade.feedback || ''
+        }
+      );
+
+      setMessage(response.data.message || 'Assignment graded successfully.');
+      await loadDashboard();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to grade this assignment. Please try again.'
+      );
+    } finally {
+      setSaving('');
+    }
+  }
+
+  function updateGrade(submissionId, field, value) {
+    setGrades(current => ({
+      ...current,
+      [submissionId]: {
+        ...current[submissionId],
+        [field]: value
+      }
+    }));
+  }
+
+  async function handleProfilePhotoChange(event) {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  setPhotoMessage('');
+  setPhotoError('');
+
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+  if (!allowedTypes.includes(file.type)) {
+    setPhotoError('Please select a JPG, PNG or WEBP image.');
+    event.target.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setPhotoError('Your photograph must not exceed 5MB.');
+    event.target.value = '';
+    return;
+  }
+
+  setPhotoUploading(true);
+
+  try {
+    await updateProfilePhoto(file);
+    setPhotoMessage('Profile photograph updated successfully.');
+  } catch (err) {
+    setPhotoError(
+      err.response?.data?.message ||
+      'Unable to update your photograph. Please try again.'
+    );
+  } finally {
+    setPhotoUploading(false);
+    event.target.value = '';
+  }
+}
+
+  if (loading) {
+    return (
+      <div className={styles.loadingState}>
+        <RefreshCw className={styles.spinning} size={25} />
+        <p>Preparing your tutor workspace...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.welcome}>
+        <div>
+          <span className={styles.kicker}>UPPERROOM SOAR ACADEMY</span>
+          <h1>Welcome, {user?.firstName || 'Tutor'}</h1>
+          <p>
+            Manage your assigned courses, follow student progress
+            and support learners through meaningful feedback.
+          </p>
+        </div>
+<div className={styles.profilePhotoSection}>
+  <input
+    ref={photoInputRef}
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={handleProfilePhotoChange}
+    className={styles.photoInput}
+  />
+
+  <button
+    type="button"
+    className={styles.profilePhotoButton}
+    onClick={() => photoInputRef.current?.click()}
+    disabled={photoUploading}
+    aria-label="Change tutor profile photograph"
+  >
+    {photoUrl ? (
+      <img
+        src={photoUrl}
+        alt="Your profile"
+        className={styles.profilePhoto}
+      />
+    ) : (
+      <span className={styles.profileInitial}>
+        {(user?.firstName?.[0] || 'T').toUpperCase()}
+      </span>
+    )}
+
+    <span className={styles.photoCamera}>
+      <Camera size={17} />
+    </span>
+  </button>
+
+  <span className={styles.photoCaption}>
+    {photoUploading ? 'Uploading...' : 'Change photograph'}
+  </span>
+</div>
+
+        <button
+          className={styles.refreshButton}
+          onClick={() => loadDashboard(true)}
+          disabled={refreshing}
+        >
+          <RefreshCw
+            size={15}
+            className={refreshing ? styles.spinning : ''}
+          />
+          {refreshing ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </section>
+
+      {photoMessage && (
+  <div className={styles.notice}>
+    <CheckCircle2 size={18} />
+    <span>{photoMessage}</span>
+  </div>
+)}
+
+{photoError && (
+  <div className={styles.error}>
+    <AlertCircle size={18} />
+    <span>{photoError}</span>
+  </div>
+)}
+
+      {error && (
+        <div className={styles.error}>
+          <AlertCircle size={18} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {message && (
+        <div className={styles.notice}>
+          <CheckCircle2 size={18} />
+          <span>{message}</span>
+        </div>
+      )}
+
+      <section className={styles.stats}>
+        <article className={styles.statCard}>
+          <div className={styles.statIcon}><BookOpen size={21} /></div>
+          <div>
+            <span>Assigned courses</span>
+            <strong>{courses.length}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div className={styles.statIcon}><Users size={21} /></div>
+          <div>
+            <span>Enrolled students</span>
+            <strong>{totalStudents}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div className={styles.statIcon}><Clock3 size={21} /></div>
+          <div>
+            <span>Pending assignments</span>
+            <strong>{pendingSubmissions.length}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div className={styles.statIcon}><ClipboardCheck size={21} /></div>
+          <div>
+            <span>Total submissions</span>
+            <strong>{submissions.length}</strong>
+          </div>
+        </article>
+      </section>
+
+      <nav className={styles.tabs}>
+        <button
+          className={activeTab === 'overview' ? styles.activeTab : ''}
+          onClick={() => setActiveTab('overview')}
+        >
+          <LayoutDashboard size={16} /> Overview
+        </button>
+
+        <button
+          className={activeTab === 'courses' ? styles.activeTab : ''}
+          onClick={() => setActiveTab('courses')}
+        >
+          <BookOpen size={16} /> My Courses
+        </button>
+
+        <button
+          className={activeTab === 'submissions' ? styles.activeTab : ''}
+          onClick={() => setActiveTab('submissions')}
+        >
+          <ClipboardCheck size={16} /> Assignment Review
+          {pendingSubmissions.length > 0 && (
+            <span className={styles.count}>{pendingSubmissions.length}</span>
+          )}
+        </button>
+      </nav>
+
+      {(activeTab === 'overview' || activeTab === 'courses') && (
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <span className={styles.kicker}>YOUR TEACHING PORTFOLIO</span>
+              <h2>{activeTab === 'overview' ? 'Assigned courses' : 'My courses'}</h2>
+            </div>
+            <span className={styles.muted}>{courses.length} course(s)</span>
+          </div>
+
+          {courses.length === 0 ? (
+            <div className={styles.empty}>
+              <GraduationCap size={30} />
+              <h3>No courses assigned yet</h3>
+              <p>Your assigned courses will appear here when an administrator adds you as a tutor.</p>
+            </div>
+          ) : (
+            <div className={styles.courseGrid}>
+              {courses.map(course => (
+                <article className={styles.courseCard} key={course._id}>
+                  <div className={styles.courseTop}>
+                    <div className={styles.courseIcon}><BookOpen size={22} /></div>
+                    <span className={styles.level}>{course.level}</span>
+                  </div>
+
+                  <h3>{course.title}</h3>
+                  <p className={styles.description}>
+                    {course.description || 'Support and guide learners through this course.'}
+                  </p>
+
+                  <div className={styles.courseMeta}>
+                    <span><Users size={15} /> {course.studentCount} students</span>
+                    <span><BookOpen size={15} /> {course.totalLessons} lessons</span>
+                  </div>
+
+                  <div className={styles.studentList}>
+                    <h4>Student progress</h4>
+
+                    {course.students?.length ? (
+                      course.students.map(student => (
+                        <div className={styles.studentRow} key={student.enrollmentId}>
+                          <div className={styles.studentInfo}>
+                            <strong>{student.fullName}</strong>
+                            <span>{student.email || 'Student account'}</span>
+                          </div>
+                          <div className={styles.progressInfo}>
+                            <strong>{student.progress}%</strong>
+                            <div className={styles.progressTrack}>
+                              <div
+                                className={styles.progressFill}
+                                style={{ width: `${student.progress}%` }}
+                              />
+                            </div>
+                            <span>{student.completed}/{student.total} lessons</span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className={styles.muted}>No enrolled students yet.</p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'submissions' && (
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <span className={styles.kicker}>STUDENT WORK</span>
+              <h2>Assignment review</h2>
+            </div>
+            <span className={styles.muted}>
+              {pendingSubmissions.length} awaiting review
+            </span>
+          </div>
+
+          {submissions.filter(item => item.assessmentType === 'assignment').length === 0 ? (
+            <div className={styles.empty}>
+              <ClipboardCheck size={30} />
+              <h3>No assignment submissions yet</h3>
+              <p>Student assignments from your assigned courses will appear here.</p>
+            </div>
+          ) : (
+            <div className={styles.submissionList}>
+              {submissions
+                .filter(item => item.assessmentType === 'assignment')
+                .map(submission => {
+                  const studentName = submission.student
+                    ? `${submission.student.firstName || ''} ${submission.student.lastName || ''}`.trim()
+                    : 'Student';
+
+                  const grade = grades[submission._id] || {};
+
+                  return (
+                    <article className={styles.submissionCard} key={submission._id}>
+                      <div className={styles.submissionHeader}>
+                        <div>
+                          <span className={styles.kicker}>
+                            {submission.course?.title || 'Assigned course'}
+                          </span>
+                          <h3>{submission.assessmentTitle}</h3>
+                          <p>{studentName} · {submission.student?.email || ''}</p>
+                        </div>
+
+                        <span className={
+                          submission.status === 'graded'
+                            ? styles.graded
+                            : styles.pending
+                        }>
+                          {submission.status === 'graded' ? 'Graded' : 'Awaiting review'}
+                        </span>
+                      </div>
+
+                      {submission.submissionText && (
+                        <div className={styles.submissionText}>
+                          {submission.submissionText}
+                        </div>
+                      )}
+
+                      {submission.submissionUrl && (
+                        <a
+                          className={styles.resourceLink}
+                          href={submission.submissionUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open submitted resource <ExternalLink size={14} />
+                        </a>
+                      )}
+
+                      <div className={styles.submissionMeta}>
+                        <span>
+                          Submitted: {new Date(submission.submittedAt).toLocaleString()}
+                        </span>
+                        <span>Total marks: {submission.totalMarks}</span>
+                      </div>
+
+                      {submission.status === 'graded' ? (
+                        <div className={styles.gradedResult}>
+                          <strong>
+                            Score: {submission.score}/{submission.totalMarks}
+                          </strong>
+                          <span>{submission.passed ? 'Passed' : 'Not passed'}</span>
+                          {submission.feedback && <p>{submission.feedback}</p>}
+                        </div>
+                      ) : (
+                        <div className={styles.gradeForm}>
+                          <label>
+                            Score (out of {submission.totalMarks})
+                            <input
+                              type="number"
+                              min="0"
+                              max={submission.totalMarks}
+                              value={grade.score ?? ''}
+                              onChange={event =>
+                                updateGrade(submission._id, 'score', event.target.value)
+                              }
+                              placeholder="Enter score"
+                            />
+                          </label>
+
+                          <label>
+                            Feedback for student
+                            <textarea
+                              rows="3"
+                              value={grade.feedback ?? ''}
+                              onChange={event =>
+                                updateGrade(submission._id, 'feedback', event.target.value)
+                              }
+                              placeholder="Write constructive feedback..."
+                            />
+                          </label>
+
+                          <button
+                            className={styles.gradeButton}
+                            onClick={() => gradeSubmission(submission._id)}
+                            disabled={saving === submission._id}
+                          >
+                            <Send size={15} />
+                            {saving === submission._id ? 'Submitting...' : 'Submit grade'}
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

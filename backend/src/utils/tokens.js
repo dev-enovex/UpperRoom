@@ -1,3 +1,24 @@
+
 import jwt from 'jsonwebtoken';
-export const signToken=(user)=>jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRES_IN||'7d'});
-export const publicUser=(u)=>({_id:u._id,firstName:u.firstName,lastName:u.lastName,email:u.email,phone:u.phone,role:u.role,isVerified:u.isVerified});
+
+export const signToken = (user) =>
+  jwt.sign(
+    { id: user._id },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    }
+  );
+
+export const publicUser = (user) => ({
+  _id: user._id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  email: user.email,
+  phone: user.phone,
+  role: user.role,
+  profilePhoto: user.profilePhoto || '',
+  tutorApplicationStatus:
+    user.tutorApplicationStatus || 'not_applicable',
+  isVerified: user.isVerified,
+});

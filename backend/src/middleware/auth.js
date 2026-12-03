@@ -42,3 +42,13 @@ export function adminOnly(req, res, next) {
 
   next();
 }
+
+export function tutorOnly(req, res, next) {
+  if (req.user?.role !== 'tutor') {
+    return res.status(403).json({
+      message: 'Academy tutor access required.',
+    });
+  }
+
+  next();
+}

@@ -23,10 +23,15 @@ export async function listUsers(req, res) {
       ];
     }
 
-    const [users, totalUsers, totalAdmins, totalAttendees] =
-      await Promise.all([
+    const [
+  users,
+  totalUsers,
+  totalAdmins,
+  totalAttendees,
+  totalTutors,
+] = await Promise.all([
         User.find(filter)
-          .select('firstName lastName email phone role isVerified isActive createdAt')
+          .select('firstName lastName email phone role profilePhoto tutorApplicationStatus tutorApplicationSubmittedAt isVerified isActive createdAt')
           .sort({ createdAt: -1 })
           .limit(500)
           .lean(),
@@ -34,11 +39,17 @@ export async function listUsers(req, res) {
         User.countDocuments({ isActive: { $ne: false } }),
         User.countDocuments({ role: 'admin', isActive: { $ne: false } }),
         User.countDocuments({ role: 'attendee', isActive: { $ne: false } }),
+	User.countDocuments({ role: 'tutor', isActive: { $ne: false } }),
       ]);
 
     return res.json({
       users,
-      stats: { totalUsers, totalAdmins, totalAttendees },
+      stats: {
+  totalUsers,
+  totalAdmins,
+  totalAttendees,
+  totalTutors,
+},
     });
   } catch (error) {
     console.error('List users error:', error.message);
@@ -58,11 +69,11 @@ export async function updateUserRole(req, res) {
       return res.status(400).json({ message: 'Invalid user ID.' });
     }
 
-    if (!['admin', 'attendee'].includes(role)) {
-      return res.status(400).json({
-        message: 'Role must be admin or attendee.',
-      });
-    }
+    if (!['admin', 'tutor', 'attendee'].includes(role)) {
+  return res.status(400).json({
+    message: 'Role must be admin, tutor or attendee.',
+  });
+}
 
     const targetUser = await User.findById(id);
 
@@ -87,14 +98,29 @@ export async function updateUserRole(req, res) {
       }
     }
 
-    targetUser.role = role;
-    await targetUser.save();
+   targetUser.role = role;
 
-    return res.json({
-      message: role === 'admin'
-        ? 'User has been promoted to administrator.'
-        : 'Administrator access has been removed.',
-    });
+if (role === 'tutor') {
+  targetUser.tutorApplicationStatus = 'approved';
+  targetUser.tutorApplicationReviewedAt = new Date();
+  targetUser.tutorApplicationReviewedBy = req.user._id;
+} else if (targetUser.role !== 'tutor' && role === 'attendee') {
+  targetUser.tutorApplicationStatus = 'not_applicable';
+  targetUser.tutorApplicationReviewedAt = null;
+  targetUser.tutorApplicationReviewedBy = null;
+}
+
+await targetUser.save();
+
+   const roleMessages = {
+  admin: 'User has been promoted to administrator.',
+  tutor: 'User has been assigned the tutor role.',
+  attendee: 'User role has been changed to attendee.',
+};
+
+return res.json({
+  message: roleMessages[role],
+});
   } catch (error) {
     console.error('Update user role error:', error.message);
     return res.status(500).json({
@@ -161,6 +187,85 @@ export async function deleteUser(req, res) {
     console.error('Delete user error:', error.message);
     return res.status(500).json({
       message: 'Unable to deactivate this account.',
+    });
+  }
+}
+
+// GET /api/users/tutor-applications
+export async function listTutorApplications(req, res) {
+  try {
+    const applications = await User.find({
+      tutorApplicationStatus: 'pending',
+      isActive: { $ne: false },
+    })
+      .select(
+        'firstName lastName email phone profilePhoto tutorApplicationStatus tutorApplicationSubmittedAt'
+      )
+      .sort({ tutorApplicationSubmittedAt: -1 })
+      .lean();
+
+    return res.json({ applications });
+  } catch (error) {
+    console.error('Tutor applications error:', error.message);
+
+    return res.status(500).json({
+      message: 'Unable to load tutor applications.',
+    });
+  }
+}
+
+// PATCH /api/users/:id/tutor-application
+export async function reviewTutorApplication(req, res) {
+  try {
+    const { id } = req.params;
+    const { decision } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid user ID.',
+      });
+    }
+
+    if (!['approved', 'rejected'].includes(decision)) {
+      return res.status(400).json({
+        message: 'Decision must be approved or rejected.',
+      });
+    }
+
+    const applicant = await User.findOne({
+      _id: id,
+      tutorApplicationStatus: 'pending',
+      isActive: { $ne: false },
+    });
+
+    if (!applicant) {
+      return res.status(404).json({
+        message: 'Pending tutor application not found.',
+      });
+    }
+
+    applicant.tutorApplicationStatus = decision;
+    applicant.tutorApplicationReviewedAt = new Date();
+    applicant.tutorApplicationReviewedBy = req.user._id;
+
+    if (decision === 'approved') {
+      applicant.role = 'tutor';
+    } else {
+      applicant.role = 'attendee';
+    }
+
+    await applicant.save();
+
+    return res.json({
+      message: decision === 'approved'
+        ? 'Tutor application approved. The applicant can now access the Tutor Portal.'
+        : 'Tutor application rejected. The applicant remains an attendee.',
+    });
+  } catch (error) {
+    console.error('Tutor application review error:', error.message);
+
+    return res.status(500).json({
+      message: 'Unable to review tutor application.',
     });
   }
 }

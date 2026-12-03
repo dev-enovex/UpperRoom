@@ -59,6 +59,10 @@ export default function Admin() {
   const [books, setBooks] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [courses, setCourses] = useState([]);
+  const [tutors, setTutors] = useState([]);
+
+  const [courseTutorSelections, setCourseTutorSelections] = useState({});
+  const [savingTutorCourse, setSavingTutorCourse] = useState('');
 
   const [form, setForm] = useState(emptyEvent);
   const [bookForm, setBookForm] = useState(emptyBook);
@@ -92,20 +96,60 @@ export default function Admin() {
     setEnrollments(response.data.enrollments || []);
   }
 
-  async function loadCourses() {
-    const response = await api.get('/academy/courses');
-    setCourses(response.data.courses || []);
-  }
+ async function loadCourses() {
+  const response = await api.get('/academy/admin/courses');
+  setCourses(response.data.courses || []);
 
+  const selections = {};
+
+  (response.data.courses || []).forEach((course) => {
+    selections[course._id] = (course.tutors || []).map(
+      (tutor) => tutor._id
+    );
+  });
+
+  setCourseTutorSelections(selections);
+}
+	async function loadTutors() {
+  const response = await api.get('/users');
+
+  setTutors(
+    (response.data.users || []).filter(
+      (account) => account.role === 'tutor'
+    )
+  );
+}
+
+async function saveCourseTutors(courseId) {
+  setSavingTutorCourse(courseId);
+  setAcademyMessage('');
+
+  try {
+    await api.patch(`/academy/courses/${courseId}/tutors`, {
+      tutors: courseTutorSelections[courseId] || [],
+    });
+
+    setAcademyMessage('Course tutor assignments saved successfully.');
+    await loadCourses();
+  } catch (error) {
+    setAcademyMessage(
+      error.response?.data?.message ||
+      'Unable to save course tutor assignments.'
+    );
+  } finally {
+    setSavingTutorCourse('');
+  }
+}
   async function refreshDashboard() {
     setLoading(true);
 
     const results = await Promise.allSettled([
-      loadEvents(),
-      loadBooks(),
-      loadEnrollments(),
-      loadCourses(),
-    ]);
+  loadEvents(),
+  loadBooks(),
+  loadEnrollments(),
+  loadCourses(),
+  loadTutors(),
+]);
 
     if (results.some((result) => result.status === 'rejected')) {
       setMessage('Some information could not be loaded. Please refresh and try again.');
@@ -815,16 +859,64 @@ export default function Admin() {
                   {courses.length ? (
                     <div className={styles.recordList}>
                       {courses.map((course) => (
-                        <article key={course._id} className={styles.record}>
-                          <div className={styles.recordMain}>
-                            <strong>{course.title}</strong>
-                            <span>
-                              {course.level} · {course.lessons?.length || 0} lessons
-                            </span>
-                            <small>{course.duration || 'Duration TBA'}</small>
-                          </div>
-                        </article>
-                      ))}
+  <article key={course._id} className={styles.record}>
+    <div className={styles.recordMain}>
+      <strong>{course.title}</strong>
+
+      <span>
+        {course.level} · {course.lessons?.length || 0} lessons
+      </span>
+
+      <small>{course.duration || 'Duration TBA'}</small>
+
+      <label>Assign Academy tutors</label>
+
+      {tutors.length ? (
+        <div>
+          {tutors.map((tutor) => (
+            <label key={tutor._id}>
+              <input
+                type="checkbox"
+                checked={
+                  (courseTutorSelections[course._id] || []).includes(
+                    tutor._id
+                  )
+                }
+                onChange={(event) => {
+                  const current =
+                    courseTutorSelections[course._id] || [];
+
+                  setCourseTutorSelections((previous) => ({
+                    ...previous,
+                    [course._id]: event.target.checked
+                      ? [...current, tutor._id]
+                      : current.filter((id) => id !== tutor._id),
+                  }));
+                }}
+              />
+
+              {tutor.firstName} {tutor.lastName}
+              <small> ({tutor.email})</small>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <small>No Academy tutors registered yet. Assign the tutor role under User Management first.</small>
+      )}
+
+      <button
+        type="button"
+        className={styles.primaryButton}
+        disabled={savingTutorCourse === course._id}
+        onClick={() => saveCourseTutors(course._id)}
+      >
+        {savingTutorCourse === course._id
+          ? 'Saving assignments...'
+          : 'Save tutor assignments'}
+      </button>
+    </div>
+  </article>
+))}
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
@@ -842,8 +934,8 @@ export default function Admin() {
               <div className={styles.sectionIntro}>
                 <span className={styles.eyebrow}>LEARNER MANAGEMENT</span>
                 <h1>Academy enrolments</h1>
-                <p>Review learner enquiries and keep track of follow-up progress.</p>	
-		
+                <p>Review learner enquiries and keep track of follow-up progress.</p>
+
               </div>
 
               <section className={styles.panel}>
@@ -920,7 +1012,7 @@ export default function Admin() {
             </section>
           )}
 	 {/* REGISTERED USERS MANAGEMENT */}
-         	 {tab === 'users' && <UserManagement />}
+              {tab === 'users' && <UserManagement />}
 		 {tab === 'assessments' && <AcademyAssessments />}
 
         </div>

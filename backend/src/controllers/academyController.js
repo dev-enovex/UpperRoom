@@ -1,22 +1,30 @@
 
+import User from '../models/User.js';
 import mongoose from 'mongoose';
 import AcademyEnrollment from '../models/AcademyEnrollment.js';
 import AcademyCourse from '../models/AcademyCourse.js';
 import AcademySubmission from '../models/AcademySubmission.js';
 
 
+
+
 function courseForStudent(course) {
   const data = course.toObject();
 
+  // Never expose assigned tutors to students
+  delete data.tutors;
+
+  // Only show published assessments
   data.assessments = (data.assessments || [])
     .filter(assessment => assessment.published)
     .map(assessment => {
-      const item = assessment.toObject();
-
-      item.questions = (item.questions || []).map(question => {
-        const { correctOption, ...safeQuestion } = question;
-        return safeQuestion;
-      });
+      const item = {
+        ...assessment,
+        questions: (assessment.questions || []).map(question => {
+          const { correctOption, ...safeQuestion } = question;
+          return safeQuestion;
+        })
+      };
 
       return item;
     });
@@ -33,6 +41,14 @@ export async function listCourses(req, res) {
   res.json({
     courses: courses.map(courseForStudent)
   });
+}
+
+export async function listCoursesForAdmin(req, res) {
+  const courses = await AcademyCourse.find()
+    .populate('tutors', 'firstName lastName email')
+    .sort({ createdAt: -1 });
+
+  res.json({ courses });
 }
 
 
@@ -72,6 +88,59 @@ export async function createCourse(req, res) {
 
     throw error;
   }
+}
+
+export async function assignCourseTutors(req, res) {
+  const { courseId } = req.params;
+  const { tutors = [] } = req.body;
+
+  if (!mongoose.Types.ObjectId.isValid(courseId)) {
+    return res.status(400).json({
+      message: 'Invalid course ID.'
+    });
+  }
+
+  if (!Array.isArray(tutors)) {
+    return res.status(400).json({
+      message: 'Tutors must be provided as a list.'
+    });
+  }
+
+  const tutorIds = [...new Set(tutors.map(id => String(id)))];
+
+  if (!tutorIds.every(id => mongoose.Types.ObjectId.isValid(id))) {
+    return res.status(400).json({
+      message: 'One or more tutor IDs are invalid.'
+    });
+  }
+
+  const course = await AcademyCourse.findById(courseId);
+
+  if (!course) {
+    return res.status(404).json({
+      message: 'Course not found.'
+    });
+  }
+
+  const validTutors = await User.find({
+    _id: { $in: tutorIds },
+    role: 'tutor',
+    isActive: { $ne: false }
+  }).select('_id firstName lastName email');
+
+  if (validTutors.length !== tutorIds.length) {
+    return res.status(400).json({
+      message: 'Every assigned account must be an active Academy tutor.'
+    });
+  }
+
+  course.tutors = validTutors.map(tutor => tutor._id);
+  await course.save();
+
+  res.json({
+    message: 'Course tutors updated successfully.',
+    tutors: validTutors
+  });
 }
 
 export async function createEnrollment(req, res) {
@@ -174,6 +243,167 @@ export async function myLearning(req, res) {
 
   res.json({ learning: learning.filter(Boolean) });
 }
+
+
+export async function getMyLearningIntelligence(req, res) {
+  const enrollments = await AcademyEnrollment.find({
+    user: req.user._id,
+    status: 'enrolled'
+  }).sort({ updatedAt: -1 });
+
+  const enrollmentIds = enrollments.map(item => item._id);
+
+  const submissions = enrollmentIds.length
+    ? await AcademySubmission.find({
+        student: req.user._id,
+        enrollment: { $in: enrollmentIds }
+      })
+        .populate('course', 'title')
+        .sort({ submittedAt: -1 })
+    : [];
+
+  const learning = await Promise.all(
+    enrollments.map(async enrollment => {
+      const course = await AcademyCourse.findOne({
+        title: enrollment.courseTitle,
+        published: true
+      });
+
+      if (!course) return null;
+
+      const total = course.lessons.length;
+      const completed = enrollment.completedLessons.length;
+
+      const courseSubmissions = submissions.filter(
+        item => String(item.enrollment) === String(enrollment._id)
+      );
+
+      const graded = courseSubmissions.filter(
+        item =>
+          item.status === 'graded' &&
+          Number.isFinite(Number(item.score)) &&
+          Number(item.totalMarks) > 0
+      );
+
+      const average = graded.length
+        ? Math.round(
+            graded.reduce(
+              (sum, item) =>
+                sum + (Number(item.score) / Number(item.totalMarks)) * 100,
+              0
+            ) / graded.length
+          )
+        : null;
+
+      const passed = graded.filter(item => item.passed).length;
+
+      return {
+        enrollmentId: enrollment._id,
+        courseTitle: course.title,
+        progress: total
+          ? Math.round((completed / total) * 100)
+          : 0,
+        completedLessons: completed,
+        totalLessons: total,
+        assessmentAttempts: courseSubmissions.length,
+        gradedAssessments: graded.length,
+        pendingAssignments: courseSubmissions.filter(
+          item =>
+            item.assessmentType === 'assignment' &&
+            item.status === 'submitted'
+        ).length,
+        assessmentAverage: average,
+        passRate: graded.length
+          ? Math.round((passed / graded.length) * 100)
+          : null
+      };
+    })
+  );
+
+  const courseInsights = learning.filter(Boolean);
+
+  const gradedSubmissions = submissions.filter(
+    item =>
+      item.status === 'graded' &&
+      Number.isFinite(Number(item.score)) &&
+      Number(item.totalMarks) > 0
+  );
+
+  const totalLessons = courseInsights.reduce(
+    (sum, item) => sum + item.totalLessons,
+    0
+  );
+
+  const completedLessons = courseInsights.reduce(
+    (sum, item) => sum + item.completedLessons,
+    0
+  );
+
+  const averageProgress = courseInsights.length
+    ? Math.round(
+        courseInsights.reduce(
+          (sum, item) => sum + item.progress,
+          0
+        ) / courseInsights.length
+      )
+    : 0;
+
+  const averageAssessmentScore = gradedSubmissions.length
+    ? Math.round(
+        gradedSubmissions.reduce(
+          (sum, item) =>
+            sum + (Number(item.score) / Number(item.totalMarks)) * 100,
+          0
+        ) / gradedSubmissions.length
+      )
+    : null;
+
+  const passedAssessments = gradedSubmissions.filter(
+    item => item.passed
+  ).length;
+
+  const pendingAssignments = submissions.filter(
+    item =>
+      item.assessmentType === 'assignment' &&
+      item.status === 'submitted'
+  ).length;
+
+  const recentAssessments = submissions.slice(0, 10).map(item => ({
+    id: item._id,
+    courseTitle: item.course?.title || 'Course',
+    title: item.assessmentTitle,
+    type: item.assessmentType,
+    status: item.status,
+    score: item.status === 'graded' ? item.score : null,
+    totalMarks: item.totalMarks,
+    passed: item.status === 'graded' ? item.passed : null,
+    feedback: item.feedback,
+    attemptNumber: item.attemptNumber,
+    submittedAt: item.submittedAt,
+    gradedAt: item.gradedAt
+  }));
+
+  res.json({
+    overview: {
+      enrolledCourses: courseInsights.length,
+      averageProgress,
+      completedLessons,
+      totalLessons,
+      assessmentAttempts: submissions.length,
+      gradedAssessments: gradedSubmissions.length,
+      averageAssessmentScore,
+      passRate: gradedSubmissions.length
+        ? Math.round(
+            (passedAssessments / gradedSubmissions.length) * 100
+          )
+        : null,
+      pendingAssignments
+    },
+    courses: courseInsights,
+    recentAssessments
+  });
+}
+
 
 export async function completeLesson(req, res) {
   const { courseId, lessonId } = req.params;
@@ -581,6 +811,90 @@ export async function submitAssessment(req, res) {
   });
 }
 
+// Tutor dashboard: assigned courses and their enrolled students
+export async function listTutorCourses(req, res) {
+  const courses = await AcademyCourse.find({
+    tutors: req.user._id
+  }).sort({ updatedAt: -1 });
+
+  if (!courses.length) {
+    return res.json({ courses: [] });
+  }
+
+  const courseTitles = courses.map(course => course.title);
+
+  const enrollments = await AcademyEnrollment.find({
+    courseTitle: { $in: courseTitles },
+    status: 'enrolled'
+  })
+    .populate('user', 'firstName lastName email')
+    .sort({ updatedAt: -1 });
+
+  const tutorCourses = courses.map(course => {
+    const courseEnrollments = enrollments.filter(
+      enrollment => enrollment.courseTitle === course.title
+    );
+
+    const totalLessons = course.lessons.length;
+
+    const students = courseEnrollments.map(enrollment => {
+      const completed = enrollment.completedLessons.length;
+
+      return {
+        enrollmentId: enrollment._id,
+        studentId: enrollment.user?._id || enrollment.user,
+        fullName: enrollment.fullName,
+        firstName: enrollment.user?.firstName || '',
+        lastName: enrollment.user?.lastName || '',
+        email: enrollment.user?.email || '',
+        progress: totalLessons
+          ? Math.round((completed / totalLessons) * 100)
+          : 0,
+        completed,
+        total: totalLessons,
+        enrolledAt: enrollment.updatedAt
+      };
+    });
+
+    return {
+      _id: course._id,
+      title: course.title,
+      description: course.description,
+      level: course.level,
+      duration: course.duration,
+      totalLessons,
+      studentCount: students.length,
+      students
+    };
+  });
+
+  res.json({ courses: tutorCourses });
+}
+
+
+// Tutor dashboard: submissions from assigned courses only
+export async function listTutorSubmissions(req, res) {
+  const assignedCourses = await AcademyCourse.find({
+    tutors: req.user._id
+  }).select('_id');
+
+  const courseIds = assignedCourses.map(course => course._id);
+
+  if (!courseIds.length) {
+    return res.json({ submissions: [] });
+  }
+
+  const submissions = await AcademySubmission.find({
+    course: { $in: courseIds }
+  })
+    .populate('student', 'firstName lastName email')
+    .populate('course', 'title')
+    .populate('gradedBy', 'firstName lastName')
+    .sort({ submittedAt: -1 });
+
+  res.json({ submissions });
+}
+
 // Administrator views all student submissions
 export async function listAssessmentSubmissions(req, res) {
   const submissions = await AcademySubmission.find()
@@ -634,6 +948,89 @@ export async function gradeAssignment(req, res) {
   submission.score = Number(score);
   submission.passed = Number(score) >= assessment.passMark;
   submission.feedback = feedback || '';
+  submission.status = 'graded';
+  submission.gradedBy = req.user._id;
+  submission.gradedAt = new Date();
+
+  await submission.save();
+
+  res.json({
+    message: 'Assignment graded successfully.',
+    submission
+  });
+}
+
+// Tutor grades assignments only in courses assigned to them
+export async function gradeTutorAssignment(req, res) {
+  const { score, feedback } = req.body;
+
+  if (
+    score === undefined ||
+    score === null ||
+    score === '' ||
+    !Number.isFinite(Number(score)) ||
+    Number(score) < 0
+  ) {
+    return res.status(400).json({
+      message: 'Please provide a valid score.'
+    });
+  }
+
+  const submission = await AcademySubmission.findById(
+    req.params.submissionId
+  );
+
+  if (!submission) {
+    return res.status(404).json({
+      message: 'Submission not found.'
+    });
+  }
+
+  if (submission.assessmentType !== 'assignment') {
+    return res.status(400).json({
+      message: 'Only assignments can be manually graded.'
+    });
+  }
+
+  const course = await AcademyCourse.findById(submission.course);
+
+  if (!course) {
+    return res.status(404).json({
+      message: 'Course not found.'
+    });
+  }
+
+  const isAssignedTutor = course.tutors.some(
+    tutorId => String(tutorId) === String(req.user._id)
+  );
+
+  if (!isAssignedTutor) {
+    return res.status(403).json({
+      message: 'You are not assigned to teach this course.'
+    });
+  }
+
+  if (Number(score) > submission.totalMarks) {
+    return res.status(400).json({
+      message: 'The score cannot exceed the total marks.'
+    });
+  }
+
+  const assessment = course.assessments.id(
+    submission.assessmentId
+  );
+
+  if (!assessment) {
+    return res.status(404).json({
+      message: 'The original assessment could not be found.'
+    });
+  }
+
+  submission.score = Number(score);
+  submission.passed = Number(score) >= assessment.passMark;
+  submission.feedback = typeof feedback === 'string'
+    ? feedback
+    : '';
   submission.status = 'graded';
   submission.gradedBy = req.user._id;
   submission.gradedAt = new Date();

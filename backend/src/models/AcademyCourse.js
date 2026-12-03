@@ -53,6 +53,12 @@ const schema = new mongoose.Schema({
   duration: { type: String, default: 'To be announced' },
   published: { type: Boolean, default: true },
 
+  // Tutors assigned to teach and support this course
+  tutors: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }],
+
   lessons: [lessonSchema],
 
   assessments: [assessmentSchema]

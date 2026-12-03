@@ -3,11 +3,14 @@ import { Router } from 'express';
 
 import {
   listCourses,
+  listCoursesForAdmin,
   createCourse,
+  assignCourseTutors,
   createEnrollment,
   listEnrollments,
   updateEnrollment,
   myLearning,
+  getMyLearningIntelligence,
   completeLesson,
   createAssessment,
   updateAssessment,
@@ -15,21 +18,38 @@ import {
   listMyAssessments,
   submitAssessment,
   listAssessmentSubmissions,
-  gradeAssignment
+  gradeAssignment,
+  gradeTutorAssignment,
+  listTutorCourses,
+  listTutorSubmissions,
 } from '../controllers/academyController.js';
 
 import {
   protect,
-  adminOnly
+  adminOnly,
+  tutorOnly
 } from '../middleware/auth.js';
 
 const r = Router();
 
 // Public course access
 r.get('/courses', listCourses);
+r.get(
+  '/admin/courses',
+  protect,
+  adminOnly,
+  listCoursesForAdmin
+);
 
 // Course management
 r.post('/courses', protect, adminOnly, createCourse);
+
+r.patch(
+  '/courses/:courseId/tutors',
+  protect,
+  adminOnly,
+  assignCourseTutors
+);
 
 // Student enrolment
 r.post('/enrollments', protect, createEnrollment);
@@ -38,9 +58,26 @@ r.post('/enrollments', protect, createEnrollment);
 r.get('/enrollments', protect, adminOnly, listEnrollments);
 r.patch('/enrollments/:id', protect, adminOnly, updateEnrollment);
 
+// Academy tutor workspace
+r.get('/tutor/courses', protect, tutorOnly, listTutorCourses);
+r.get('/tutor/submissions', protect, tutorOnly, listTutorSubmissions);
+r.patch(
+  '/tutor/submissions/:submissionId/grade',
+  protect,
+  tutorOnly,
+  gradeTutorAssignment
+);
+
 // Student classroom
 r.get('/my-learning', protect, myLearning);
 
+r.get(
+  '/my-learning/intelligence',
+  protect,
+  getMyLearningIntelligence
+);
+
+// Student lesson progress
 r.post(
   '/courses/:courseId/lessons/:lessonId/complete',
   protect,

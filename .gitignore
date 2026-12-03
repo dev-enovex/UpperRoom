@@ -4,3 +4,9 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Local profile and passport photos
+/backend/uploads/profile-photos/
+
+# Temporary backup copies
+*.backup.*

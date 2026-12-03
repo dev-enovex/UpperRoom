@@ -36,12 +36,34 @@ export default function Header() {
           </div>
         </div>
         <div className={styles.mobileActions}>
-          {user ? <><Link to={user.role === 'admin' ? '/admin' : '/dashboard'} onClick={closeMenu}>My account</Link><button onClick={() => { logout(); closeMenu(); }}>Sign out</button></> : <Link to="/account" onClick={closeMenu}>Sign in</Link>}
+          {user ? <><Link
+  to={
+    user.role === 'admin'
+      ? '/admin'
+      : user.role === 'tutor'
+        ? '/tutor'
+        : '/dashboard'
+  }
+  onClick={closeMenu}
+>
+  {user.role === 'tutor' ? 'Tutor workspace' : 'My account'}
+</Link><button onClick={() => { logout(); closeMenu(); }}>Sign out</button></> : <Link to="/account" onClick={closeMenu}>Sign in</Link>}
           <Link className={styles.mobileCta} to="/events" onClick={closeMenu}>Explore events</Link>
         </div>
       </nav>
       <div className={styles.actions}>
-        {user ? <><Link className={styles.account} to={user.role === 'admin' ? '/admin' : '/dashboard'}>{user.firstName}</Link><button onClick={logout} className={styles.login}>Sign out</button></> : <><Link className={styles.login} to="/account">Sign in</Link><Link className={styles.cta} to="/events">Explore events</Link></>}
+        {user ? <><Link
+  className={styles.account}
+  to={
+    user.role === 'admin'
+      ? '/admin'
+      : user.role === 'tutor'
+        ? '/tutor'
+        : '/dashboard'
+  }
+>
+  {user.role === 'tutor' ? 'Tutor workspace' : user.firstName}
+</Link><button onClick={logout} className={styles.login}>Sign out</button></> : <><Link className={styles.login} to="/account">Sign in</Link><Link className={styles.cta} to="/events">Explore events</Link></>}
       </div>
     </div>
   </header>;

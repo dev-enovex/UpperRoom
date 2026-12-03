@@ -18,10 +18,13 @@ export default function UserManagement() {
   const { user: currentUser } = useAuth();
 
   const [users, setUsers] = useState([]);
+  const [tutorApplications, setTutorApplications] = useState([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(true);
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalAdmins: 0,
     totalAttendees: 0,
+    totalTutors: 0,
   });
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -41,6 +44,7 @@ export default function UserManagement() {
         totalUsers: 0,
         totalAdmins: 0,
         totalAttendees: 0,
+	totalTutors: 0,
       });
     } catch (error) {
       setMessage(
@@ -53,13 +57,69 @@ export default function UserManagement() {
   }
 
   useEffect(() => {
-    loadUsers('');
-  }, []);
+  loadUsers('');
+  loadTutorApplications();
+}, []);
+
+async function loadTutorApplications() {
+  setApplicationsLoading(true);
+
+  try {
+    const response = await api.get('/users/tutor-applications');
+
+    setTutorApplications(response.data.applications || []);
+  } catch (error) {
+    setMessage(
+      error.response?.data?.message ||
+      'Unable to load tutor applications.'
+    );
+  } finally {
+    setApplicationsLoading(false);
+  }
+}
+
+async function reviewTutorApplication(application, decision) {
+  const fullName = `${application.firstName} ${application.lastName}`;
+
+  const action = decision === 'approved' ? 'approve' : 'reject';
+
+  const confirmed = window.confirm(
+    `Are you sure you want to ${action} ${fullName}'s tutor application?`
+  );
+
+  if (!confirmed) return;
+
+  setSavingId(application._id);
+  setMessage('');
+
+  try {
+    const response = await api.patch(
+      `/users/${application._id}/tutor-application`,
+      { decision }
+    );
+
+    setMessage(response.data.message || 'Application reviewed successfully.');
+
+    await Promise.all([
+      loadUsers(),
+      loadTutorApplications(),
+    ]);
+  } catch (error) {
+    setMessage(
+      error.response?.data?.message ||
+      'Unable to review this tutor application.'
+    );
+  } finally {
+    setSavingId('');
+  }
+}
 
   async function changeRole(user, nextRole) {
-    const action = nextRole === 'admin'
-      ? 'promote this user to administrator'
-      : 'remove administrator access from this user';
+    const action = {
+  admin: 'promote this user to administrator',
+  tutor: 'assign this user as a tutor',
+  attendee: 'change this user to an attendee',
+}[nextRole];
 
     if (!window.confirm(`Are you sure you want to ${action}?`)) {
       return;
@@ -138,6 +198,122 @@ export default function UserManagement() {
         </div>
       )}
 
+
+<section className={styles.panel}>
+  <div className={styles.panelHeading}>
+    <div>
+      <span className={styles.eyebrow}>TUTOR RECRUITMENT</span>
+      <h3>Pending tutor applications</h3>
+      <p>
+        Review applicants before granting access to the Tutor Portal.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      className={styles.refreshButton}
+      onClick={loadTutorApplications}
+    >
+      Refresh
+    </button>
+  </div>
+
+  {applicationsLoading ? (
+    <div className={styles.emptyState}>
+      <p>Loading tutor applications...</p>
+    </div>
+  ) : tutorApplications.length === 0 ? (
+    <div className={styles.emptyState}>
+      <p>There are no pending tutor applications.</p>
+    </div>
+  ) : (
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Applied</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {tutorApplications.map((application) => {
+            const photoBase = (api.defaults.baseURL || '')
+              .replace(/\/api\/?$/, '');
+
+            const photoUrl = application.profilePhoto
+              ? `${photoBase}${application.profilePhoto}`
+              : '';
+
+            return (
+              <tr key={application._id}>
+                <td>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}>
+                    {photoUrl ? (
+                      <img
+                        src={photoUrl}
+                        alt={`${application.firstName} ${application.lastName}`}
+                        style={{
+                          width: '48px',
+                          height: '48px',
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                        }}
+                      />
+                    ) : null}
+
+                    <strong>
+                      {application.firstName} {application.lastName}
+                    </strong>
+                  </div>
+                </td>
+
+                <td>{application.email}</td>
+                <td>{application.phone || 'Not provided'}</td>
+                <td>{formatDate(application.tutorApplicationSubmittedAt)}</td>
+
+                <td>
+                  <div className={styles.userActions}>
+                    <button
+                      type="button"
+                      className={styles.promoteButton}
+                      disabled={savingId === application._id}
+                      onClick={() =>
+                        reviewTutorApplication(application, 'approved')
+                      }
+                    >
+                      {savingId === application._id ? 'Please wait...' : 'Approve'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.demoteButton}
+                      disabled={savingId === application._id}
+                      onClick={() =>
+                        reviewTutorApplication(application, 'rejected')
+                      }
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )}
+</section>
+
+
       <div className={styles.userStatsGrid}>
         <article className={styles.userStatCard}>
           <span>Active registered users</span>
@@ -156,6 +332,13 @@ export default function UserManagement() {
           <strong>{stats.totalAttendees}</strong>
           <small>Active ordinary accounts</small>
         </article>
+
+	<article className={styles.userStatCard}>
+  <span>Academy tutors</span>
+  <strong>{stats.totalTutors}</strong>
+  <small>Active tutor accounts</small>
+</article>
+
       </div>
 
       <section className={styles.panel}>
@@ -229,14 +412,16 @@ export default function UserManagement() {
 
                       <td>
                         <span className={
-                          account.role === 'admin'
-                            ? styles.adminRole
-                            : styles.attendeeRole
-                        }>
-                          {account.role === 'admin'
-                            ? 'Administrator'
-                            : 'Attendee'}
-                        </span>
+  account.role === 'admin'
+    ? styles.adminRole
+    : styles.attendeeRole
+}>
+  {account.role === 'admin'
+    ? 'Administrator'
+    : account.role === 'tutor'
+      ? 'Academy Tutor'
+      : 'Attendee'}
+</span>
                       </td>
 
                       <td>
@@ -256,29 +441,40 @@ export default function UserManagement() {
                           <span>Your account</span>
                         ) : (
                           <div className={styles.userActions}>
-                            {account.role === 'admin' ? (
-                              <button
-                                type="button"
-                                className={styles.demoteButton}
-                                disabled={savingId === account._id}
-                                onClick={() =>
-                                  changeRole(account, 'attendee')
-                                }
-                              >
-                                Remove Admin
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className={styles.promoteButton}
-                                disabled={savingId === account._id}
-                                onClick={() =>
-                                  changeRole(account, 'admin')
-                                }
-                              >
-                                Make Admin
-                              </button>
-                            )}
+                            <>
+  {account.role !== 'admin' && (
+    <button
+      type="button"
+      className={styles.promoteButton}
+      disabled={savingId === account._id}
+      onClick={() => changeRole(account, 'admin')}
+    >
+      Make Admin
+    </button>
+  )}
+
+  {account.role !== 'tutor' && (
+    <button
+      type="button"
+      className={styles.promoteButton}
+      disabled={savingId === account._id}
+      onClick={() => changeRole(account, 'tutor')}
+    >
+      Make Tutor
+    </button>
+  )}
+
+  {account.role !== 'attendee' && (
+    <button
+      type="button"
+      className={styles.demoteButton}
+      disabled={savingId === account._id}
+      onClick={() => changeRole(account, 'attendee')}
+    >
+      Make Attendee
+    </button>
+  )}
+</>
 
                             <button
                               type="button"

@@ -20,14 +20,37 @@ import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import styles from './App.module.css';
+import TutorDashboard from './pages/TutorDashboard';
+import ResetPassword from './pages/ResetPassword';
 
-function Guard({ children, admin = false }) {
+function getRoleHome(role) {
+  if (role === 'admin') return '/admin';
+  if (role === 'tutor') return '/tutor';
+  return '/dashboard';
+}
+
+function Guard({ children, role }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className={styles.loading}>Preparing your Upper Room experience…</div>;
-  if (!user) return <Navigate to="/account" replace />;
-  if (admin && user.role !== 'admin') return <Navigate to="/dashboard" replace />;
+
+  if (loading) {
+    return (
+      <div className={styles.loading}>
+        Preparing your Upper Room experience…
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/account" replace />;
+  }
+
+  if (role && user.role !== role) {
+    return <Navigate to={getRoleHome(user.role)} replace />;
+  }
+
   return children;
 }
+
 export default function App() {
   return <><ScrollToTop /><Header /><main className={styles.main}><Routes>
     <Route path="/" element={<Home />} />
@@ -41,11 +64,13 @@ export default function App() {
     <Route path="/gallery" element={<Gallery />} />
     <Route path="/library" element={<Library />} />
     <Route path="/academy" element={<Academy />} />
-    <Route path="/academy/learning" element={<Guard><AcademyLearning /></Guard>} />
+    <Route path="/academy/learning" element={<Guard role="attendee"><AcademyLearning /></Guard>} />
     <Route path="/events/:id" element={<EventDetails />} />
     <Route path="/account" element={<Auth />} />
-    <Route path="/dashboard" element={<Guard><Dashboard /></Guard>} />
-    <Route path="/admin" element={<Guard admin><Admin /></Guard>} />
+    <Route path="/reset-password/:token" element={<ResetPassword />} />
+    <Route path="/dashboard" element={<Guard role="attendee"><Dashboard /></Guard>} />
+    <Route path="/tutor" element={<Guard role="tutor"><TutorDashboard /></Guard>} />
+    <Route path="/admin" element={<Guard role="admin"><Admin /></Guard>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></main><Footer /></>;
 }

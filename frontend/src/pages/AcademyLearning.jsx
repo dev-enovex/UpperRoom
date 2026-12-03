@@ -1,4 +1,7 @@
-
+import rehypeHighlight from 'rehype-highlight';
+import 'highlight.js/styles/atom-one-dark.css';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -17,6 +20,45 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './AcademyLearning.module.css';
 
+function TutorCodeBlock({ children, language }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copyCode(event) {
+    const code = event.currentTarget
+      .parentElement
+      ?.nextElementSibling?.querySelector('code');
+
+    try {
+      await navigator.clipboard.writeText(code?.innerText || '');
+      setCopied(true);
+
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className={styles.tutorCodeBlock}>
+      <div className={styles.tutorCodeHeader}>
+        <span>{language || 'Code'}</span>
+
+        <button
+          type="button"
+          className={styles.tutorCopyButton}
+          onClick={copyCode}
+        >
+          {copied ? 'Copied!' : 'Copy code'}
+        </button>
+      </div>
+
+      <pre>{children}</pre>
+    </div>
+  );
+}
+
 export default function AcademyLearning() {
   const { user } = useAuth();
 
@@ -34,6 +76,12 @@ export default function AcademyLearning() {
   const [submitting, setSubmitting] = useState(false);
   const [assessmentMessage, setAssessmentMessage] = useState('');
   const [assessmentResult, setAssessmentResult] = useState(null);
+  // Personal AI Tutor
+  const [tutorMessages, setTutorMessages] = useState([]);
+  const [tutorInput, setTutorInput] = useState('');
+  const [tutorLoading, setTutorLoading] = useState(false);
+  const [tutorSending, setTutorSending] = useState(false);
+  const [tutorError, setTutorError] = useState('');
 
   async function refresh() {
     try {
@@ -104,6 +152,92 @@ export default function AcademyLearning() {
     };
   }, [current?.course?._id]);
 
+  // Load the private conversation for the selected course.
+  useEffect(() => {
+    const courseId = current?.course?._id;
+
+    if (!courseId) return;
+
+    let cancelled = false;
+
+    async function loadTutorHistory() {
+      setTutorMessages([]);
+      setTutorError('');
+      setTutorLoading(true);
+
+      try {
+        const { data } = await api.get(
+          `/academy/ai/${courseId}/history`
+        );
+
+        if (!cancelled) {
+          setTutorMessages(data.messages || []);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setTutorError(
+            error.response?.data?.message ||
+            'Unable to load your tutor conversation.'
+          );
+        }
+      } finally {
+        if (!cancelled) setTutorLoading(false);
+      }
+    }
+
+    loadTutorHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [current?.course?._id]);
+
+  async function sendTutorMessage(event) {
+    event.preventDefault();
+
+    const courseId = current?.course?._id;
+    const question = tutorInput.trim();
+
+    if (!courseId || !question || tutorSending) return;
+
+    if (question.length > 2000) {
+      setTutorError('Your message cannot exceed 2000 characters.');
+      return;
+    }
+
+    setTutorSending(true);
+    setTutorError('');
+
+    try {
+      const { data } = await api.post(
+        `/academy/ai/${courseId}/chat`,
+        { message: question }
+      );
+
+      setTutorMessages(previous => [
+        ...previous,
+        {
+          role: 'user',
+          content: question,
+          createdAt: new Date().toISOString()
+        },
+        {
+          role: 'assistant',
+          content: data.answer,
+          createdAt: new Date().toISOString()
+        }
+      ]);
+
+      setTutorInput('');
+    } catch (error) {
+      setTutorError(
+        error.response?.data?.message ||
+        'The tutor could not respond. Please try again.'
+      );
+    } finally {
+      setTutorSending(false);
+    }
+  }
   async function markComplete(lesson) {
     if (!current) return;
 
@@ -307,7 +441,7 @@ export default function AcademyLearning() {
       setAssessmentResult(data.result || null);
 
       if (isQuiz && data.result) {
-  	  // Keep the assessment open so the student can see the quiz result.
+        // Keep the assessment open so the student can see the quiz result.
 	}
     } catch (error) {
       setAssessmentMessage(
@@ -454,6 +588,113 @@ export default function AcademyLearning() {
                   Please check back soon.
                 </div>
               )}
+
+              <section className={styles.tutorPanel}>
+                <div className={styles.tutorHeader}>
+                  <div>
+                    <span>YOUR PERSONAL LEARNING ASSISTANT</span>
+                    <h3>SOAR AI Tutor</h3>
+                    <p>
+                      Ask questions, understand difficult lessons and get
+                      guidance based on your learning progress.
+                    </p>
+                  </div>
+                  <GraduationCap size={30} />
+                </div>
+
+                <div className={styles.tutorMessages}>
+                  {tutorLoading ? (
+                    <p className={styles.tutorHint}>
+                      Loading your tutor conversation...
+                    </p>
+                  ) : tutorMessages.length === 0 ? (
+                    <p className={styles.tutorHint}>
+                      Welcome! Ask me about your lessons, request a simple
+                      explanation of a difficult topic, or get guidance on
+                      what to study next.
+                    </p>
+                  ) : (
+                    tutorMessages.map((item, index) => (
+                      <div
+                        key={item._id || `${index}-${item.createdAt}`}
+                        className={`${styles.tutorMessage} ${
+                          item.role === 'user'
+                            ? styles.tutorUser
+                            : styles.tutorAssistant
+                        }`}
+                      >
+                        <strong>
+                          {item.role === 'user' ? 'You' : 'SOAR AI Tutor'}
+                        </strong>
+                        {item.role === 'assistant' ? (
+              <div className={styles.tutorMarkdown}>
+
+        <ReactMarkdown
+  remarkPlugins={[remarkGfm]}
+  rehypePlugins={[rehypeHighlight]}
+  components={{
+    pre: ({ children }) => {
+      const codeClass = children?.props?.className || '';
+      const language =
+        codeClass.match(/language-([\w-]+)/)?.[1] || 'Code';
+
+      return (
+        <TutorCodeBlock language={language}>
+          {children}
+        </TutorCodeBlock>
+      );
+    },
+  }}
+>
+  {item.content || ''}
+</ReactMarkdown>
+
+</div>
+			) : (
+          <p>{item.content}</p>
+		)}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {tutorError && (
+                  <p className={styles.tutorError}>{tutorError}</p>
+                )}
+
+                <form
+                  className={styles.tutorForm}
+                  onSubmit={sendTutorMessage}
+                >
+                  <textarea
+                    className={styles.tutorTextarea}
+                    value={tutorInput}
+                    onChange={event => setTutorInput(event.target.value)}
+                    maxLength={2000}
+                    rows={3}
+                    placeholder="Ask your personal tutor about this course..."
+                    disabled={tutorSending || tutorLoading}
+                  />
+
+                  <button
+                    className={styles.tutorSend}
+                    type="submit"
+                    disabled={
+                      !tutorInput.trim() || tutorSending || tutorLoading
+                    }
+                  >
+                    <Send size={15} />
+                    {tutorSending ? 'Thinking...' : 'Send message'}
+                  </button>
+                </form>
+
+                <p className={styles.tutorHint}>
+                  Your tutor uses your selected course, learning progress
+                  and assessment feedback to guide its responses. Always
+                  verify important information with your Academy tutor.
+                </p>
+              </section>
+
 
               <section style={{ marginTop: '36px' }}>
                 <h3>
