@@ -24,7 +24,7 @@ import {
 
 
 const app = express();
-
+app.set('trust proxy', 1);
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const profilePhotosDirectory = process.env.VERCEL
