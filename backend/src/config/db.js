@@ -17,7 +17,7 @@ export default async function connectDB() {
     connectionPromise = mongoose.connect(process.env.MONGODB_URI)
       .then((connection) => {
         cachedConnection = connection.connection;
-        console.log('MongoDB connected');
+        console.log('MongoDB connected to database:', connection.connection.name);
         return cachedConnection;
       })
       .catch((error) => {
