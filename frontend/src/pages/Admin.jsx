@@ -318,7 +318,7 @@ async function saveCourseTutors(courseId) {
 
         <div className={styles.sidebarBottom}>
           <div className={styles.sidebarNote}>
-            <span className={styles.noteIcon}>✦</span>
+            <span className={styles.noteIcon}>📚</span>
             <strong>Kingdom impact starts here.</strong>
             <p>Manage the UpperRoom SOAR digital experience.</p>
           </div>
@@ -363,7 +363,7 @@ async function saveCourseTutors(courseId) {
                     UpperRoom SOAR website.
                   </p>
                 </div>
-                <div className={styles.welcomeDecoration}>✦</div>
+                <div className={styles.welcomeDecoration}>🧑‍🏫</div>
               </div>
 
               <div className={styles.statsGrid}>
