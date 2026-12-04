@@ -139,7 +139,7 @@ export default function Partner() {
             <p>{body}</p>
 
             <a
-              href={`mailto:hello@upperroomsoar.com?subject=${encodeURIComponent(title)}`}
+              href={`mailto:upperroomsoarsummit@gmail.com?subject=${encodeURIComponent(title)}`}
             >
               Enquire about partnering <ArrowUpRight size={15} />
             </a>

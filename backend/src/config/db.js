@@ -1,5 +1,8 @@
 
 import mongoose from 'mongoose';
+import dns from 'node:dns';
+
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 let cachedConnection = null;
 let connectionPromise = null;
@@ -17,17 +20,16 @@ export default async function connectDB() {
     connectionPromise = mongoose.connect(process.env.MONGODB_URI)
       .then((connection) => {
         cachedConnection = connection.connection;
-        console.log('MongoDB connected to database:', connection.connection.name);
+        console.log(
+          'MongoDB connected to database:',
+          connection.connection.name
+        );
         return cachedConnection;
       })
       .catch((error) => {
         connectionPromise = null;
         throw error;
       });
-  }
-
-  if (cachedConnection && mongoose.connection.readyState === 1) {
-    return cachedConnection;
   }
 
   return connectionPromise;
