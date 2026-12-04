@@ -5,6 +5,8 @@ import {
   listCourses,
   listCoursesForAdmin,
   createCourse,
+  updateCourse,
+  archiveCourse,
   assignCourseTutors,
   createEnrollment,
   listEnrollments,
@@ -43,6 +45,22 @@ r.get(
 
 // Course management
 r.post('/courses', protect, adminOnly, createCourse);
+
+// Administrator edits an existing course
+r.patch(
+  '/courses/:courseId',
+  protect,
+  adminOnly,
+  updateCourse
+);
+
+// Administrator archives a course without deleting records
+r.patch(
+  '/courses/:courseId/archive',
+  protect,
+  adminOnly,
+  archiveCourse
+);
 
 r.patch(
   '/courses/:courseId/tutors',

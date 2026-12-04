@@ -1064,3 +1064,147 @@ export async function listAllCourseAssessments(req, res) {
   });
 }
 
+
+// Administrator edits course details and lessons
+export async function updateCourse(req, res) {
+  const { courseId } = req.params;
+
+  if (!mongoose.isValidObjectId(courseId)) {
+    return res.status(400).json({ message: 'Invalid course ID.' });
+  }
+
+  const course = await AcademyCourse.findById(courseId);
+
+  if (!course) {
+    return res.status(404).json({ message: 'Course not found.' });
+  }
+
+  const { title, description, level, duration, lessons, published } = req.body;
+
+  if (title !== undefined) {
+    if (typeof title !== 'string' || !title.trim()) {
+      return res.status(400).json({
+        message: 'Course title is required.'
+      });
+    }
+
+    if (title.trim() !== course.title) {
+      const existingEnrollments = await AcademyEnrollment.exists({
+        courseTitle: course.title
+      });
+
+      if (existingEnrollments) {
+        return res.status(409).json({
+          message: 'This course has enrolment records. Its title cannot be changed.'
+        });
+      }
+
+      course.title = title.trim();
+    }
+  }
+
+  if (description !== undefined) course.description = description;
+  if (level !== undefined) course.level = level;
+  if (duration !== undefined) course.duration = duration;
+
+  if (typeof published === 'boolean') {
+    course.published = published;
+  }
+
+  if (lessons !== undefined) {
+    if (!Array.isArray(lessons)) {
+      return res.status(400).json({
+        message: 'Lessons must be provided as a list.'
+      });
+    }
+
+    if (lessons.some(lesson => !lesson.title?.trim())) {
+      return res.status(400).json({
+        message: 'Every lesson must have a title.'
+      });
+    }
+
+    const existingLessonIds = new Set(
+      course.lessons.map(lesson => String(lesson._id))
+    );
+
+    for (const lesson of lessons) {
+      if (lesson._id && !existingLessonIds.has(String(lesson._id))) {
+        return res.status(400).json({
+          message: 'An invalid lesson ID was provided.'
+        });
+      }
+    }
+
+    const retainedIds = new Set(
+      lessons.filter(lesson => lesson._id).map(lesson => String(lesson._id))
+    );
+
+    const removedIds = course.lessons
+      .filter(lesson => !retainedIds.has(String(lesson._id)))
+      .map(lesson => lesson._id);
+
+    if (removedIds.length) {
+      const completedLessonRecord = await AcademyEnrollment.exists({
+        courseTitle: course.title,
+        completedLessons: { $in: removedIds }
+      });
+
+      if (completedLessonRecord) {
+        return res.status(409).json({
+          message: 'Some lessons you are removing have student progress. Keep those lessons to protect learner records.'
+        });
+      }
+    }
+
+    course.lessons = lessons.map((lesson, index) => ({
+      ...(lesson._id ? { _id: lesson._id } : {}),
+      title: lesson.title.trim(),
+      description: lesson.description || '',
+      videoUrl: lesson.videoUrl || '',
+      resourceUrl: lesson.resourceUrl || '',
+      order: index + 1
+    }));
+  }
+
+  try {
+    await course.save();
+
+    res.json({
+      message: 'Course updated successfully.',
+      course
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'A course with this title already exists.'
+      });
+    }
+
+    throw error;
+  }
+}
+
+
+// Administrator archives a course without deleting learner records
+export async function archiveCourse(req, res) {
+  const { courseId } = req.params;
+
+  if (!mongoose.isValidObjectId(courseId)) {
+    return res.status(400).json({ message: 'Invalid course ID.' });
+  }
+
+  const course = await AcademyCourse.findById(courseId);
+
+  if (!course) {
+    return res.status(404).json({ message: 'Course not found.' });
+  }
+
+  course.published = false;
+  await course.save();
+
+  res.json({
+    message: 'Course archived. Student and assessment records have been preserved.',
+    course
+  });
+}

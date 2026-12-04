@@ -1365,3 +1365,27 @@
     padding: 7px 9px;
   }
 }
+
+.courseActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.courseActions button {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+@media (max-width: 600px) {
+  .courseActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .courseActions button {
+    width: 100%;
+    min-width: 0;
+  }
+}

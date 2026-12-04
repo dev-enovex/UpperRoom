@@ -7,8 +7,20 @@ import styles from './Academy.module.css';
 
 const tracks = [
  {icon:Code2,title:'Web Development',level:'Beginner to intermediate',desc:'Learn the foundations of the web and build responsive websites and practical web projects.',skills:'HTML · CSS · JavaScript · React'},
- {icon:Palette,title:'UI/UX and Product Design',level:'Beginner friendly',desc:'Understand user-centred design, wireframing, prototyping and the process of designing useful digital products.',skills:'Design thinking · Wireframes · Prototypes'},
- {icon:BrainCircuit,title:'Artificial Intelligence and Productivity',level:'Beginner friendly',desc:'Explore practical AI concepts and responsible ways to use AI tools to support learning, research and work.',skills:'AI foundations · Prompting · AI tools'},
+ {
+  icon: Palette,
+  title: 'Graphics Design',
+  level: 'Beginner friendly',
+  desc: 'Develop creative design skills and learn to create professional visual content for brands, businesses, social media and digital platforms.',
+  skills: 'Design principles · Typography · Colour theory · Branding · Canva and Adobe tools'
+},
+{
+  icon: BrainCircuit,
+  title: 'Photography',
+  level: 'Beginner friendly',
+  desc: 'Learn the art of capturing compelling images through camera techniques, lighting, composition, framing and visual storytelling.',
+  skills: 'Camera fundamentals · Lighting · Composition · Photo editing · Visual storytelling'
+},
  {icon:Database,title:'Data Analytics',level:'Beginner to intermediate',desc:'Develop the ability to organise, interpret and communicate information for better decisions.',skills:'Spreadsheets · Data visualisation · Analysis'},
  {icon:ShieldCheck,title:'Cybersecurity Fundamentals',level:'Beginner friendly',desc:'Build awareness of digital safety, common online threats, account protection and responsible security practices.',skills:'Online safety · Security basics · Risk awareness'},
  {icon:Smartphone,title:'Digital Skills and Digital Marketing',level:'Beginner friendly',desc:'Build practical digital confidence and learn how online platforms support communication, content and business growth.',skills:'Digital tools · Content · Social media strategy'}

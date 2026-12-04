@@ -67,6 +67,7 @@ export default function Admin() {
   const [form, setForm] = useState(emptyEvent);
   const [bookForm, setBookForm] = useState(emptyBook);
   const [courseForm, setCourseForm] = useState(emptyCourse);
+  const [editingCourseId, setEditingCourseId] = useState('');
   const [bookFile, setBookFile] = useState(null);
   const [eventFlyer, setEventFlyer] = useState(null);
   const [eventFlyerPreview, setEventFlyerPreview] = useState('');
@@ -266,42 +267,141 @@ useEffect(() => {
     }
   }
 
-  async function submitCourse(event) {
-    event.preventDefault();
-    setAcademyMessage('');
+function startEditingCourse(course) {
+  setEditingCourseId(course._id);
 
-    const lessons = courseForm.lessons
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const [title, videoUrl = '', resourceUrl = ''] = line
-          .split('|')
-          .map((item) => item.trim());
+  const lessonsText = (course.lessons || [])
+    .map((lesson) => {
+      return `${lesson._id}::${lesson.title} | ${lesson.videoUrl || ''} | ${lesson.resourceUrl || ''}`;
+    })
+    .join('\n');
 
-        return { title, videoUrl, resourceUrl };
-      });
+  setCourseForm({
+    title: course.title || '',
+    description: course.description || '',
+    level: course.level || 'Beginner',
+    duration: course.duration || '',
+    lessons: lessonsText,
+  });
 
-    if (!lessons.length) {
-      setAcademyMessage('Add at least one lesson, one per line.');
-      return;
+  setAcademyMessage(`Editing "${course.title}".`);
+}
+
+function cancelCourseEditing() {
+  setEditingCourseId('');
+  setCourseForm(emptyCourse);
+  setAcademyMessage('');
+}
+
+async function toggleCoursePublication(course) {
+  const newStatus = !course.published;
+
+  try {
+    await api.patch(`/academy/courses/${course._id}`, {
+      published: newStatus,
+    });
+
+    setAcademyMessage(
+      newStatus
+        ? `"${course.title}" has been published.`
+        : `"${course.title}" has been unpublished.`
+    );
+
+    await loadCourses();
+  } catch (error) {
+    setAcademyMessage(
+      error.response?.data?.message ||
+      'Unable to update course publication status.'
+    );
+  }
+}
+
+async function archiveCourse(course) {
+  const confirmed = window.confirm(
+    `Archive "${course.title}"? It will be hidden from students, but learner progress and records will be preserved.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api.patch(`/academy/courses/${course._id}/archive`);
+
+    if (editingCourseId === course._id) {
+      cancelCourseEditing();
     }
 
-    try {
+    setAcademyMessage(`"${course.title}" has been archived.`);
+    await loadCourses();
+  } catch (error) {
+    setAcademyMessage(
+      error.response?.data?.message ||
+      'Unable to archive this course.'
+    );
+  }
+}
+
+async function submitCourse(event) {
+  event.preventDefault();
+  setAcademyMessage('');
+
+  const lessons = courseForm.lessons
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      let lessonId = '';
+
+      // Preserve the existing lesson ID when editing.
+      if (editingCourseId && line.includes('::')) {
+        const separatorIndex = line.indexOf('::');
+        lessonId = line.slice(0, separatorIndex).trim();
+        line = line.slice(separatorIndex + 2).trim();
+      }
+
+      const [title, videoUrl = '', resourceUrl = ''] = line
+        .split('|')
+        .map((item) => item.trim());
+
+      return {
+        ...(lessonId ? { _id: lessonId } : {}),
+        title,
+        videoUrl,
+        resourceUrl,
+      };
+    });
+
+  if (!lessons.length) {
+    setAcademyMessage('Add at least one lesson, one per line.');
+    return;
+  }
+
+  try {
+    if (editingCourseId) {
+      await api.patch(`/academy/courses/${editingCourseId}`, {
+        ...courseForm,
+        lessons,
+      });
+
+      setAcademyMessage('Course updated successfully.');
+      setEditingCourseId('');
+    } else {
       await api.post('/academy/courses', {
         ...courseForm,
         lessons,
       });
 
       setAcademyMessage('Course and lessons published successfully.');
-      setCourseForm(emptyCourse);
-      await loadCourses();
-    } catch (error) {
-      setAcademyMessage(
-        error.response?.data?.message || 'Unable to publish the course.'
-      );
     }
+
+    setCourseForm(emptyCourse);
+    await loadCourses();
+  } catch (error) {
+    setAcademyMessage(
+      error.response?.data?.message ||
+      'Unable to save the course.'
+    );
   }
+}
 
   async function changeEnrollment(id, status) {
     setAcademyMessage('');
@@ -925,8 +1025,12 @@ useEffect(() => {
                   <div className={styles.formHeading}>
                     <span className={styles.formHeadingIcon}>＋</span>
                     <div>
-                      <h3>Publish a course</h3>
-                      <p>Build a new learning programme.</p>
+                      <h3>{editingCourseId ? 'Edit course' : 'Publish a course'}</h3>
+<p>
+  {editingCourseId
+    ? 'Update course details and learning materials.'
+    : 'Build a new learning programme.'}
+</p>
                     </div>
                   </div>
 
@@ -981,9 +1085,19 @@ useEffect(() => {
                     onChange={(e) => setCourseForm({ ...courseForm, lessons: e.target.value })}
                   />
 
-                  <button className={styles.primaryButton}>
-                    Publish course and lessons
-                  </button>
+                  <button className={styles.primaryButton} type="submit">
+  {editingCourseId ? 'Save course changes' : 'Publish course and lessons'}
+</button>
+
+{editingCourseId && (
+  <button
+    type="button"
+    className={styles.refreshButton}
+    onClick={cancelCourseEditing}
+  >
+    Cancel editing
+  </button>
+)}
                   {academyMessage && (
                     <small className={styles.formMessage}>{academyMessage}</small>
                   )}
@@ -1016,6 +1130,35 @@ useEffect(() => {
       </span>
 
       <small>{course.duration || 'Duration TBA'}</small>
+<div className={styles.courseActions}>
+  <button
+    type="button"
+    className={styles.refreshButton}
+    onClick={() => startEditingCourse(course)}
+  >
+    Edit course
+  </button>
+
+  <button
+    type="button"
+    className={styles.refreshButton}
+    onClick={() => toggleCoursePublication(course)}
+  >
+    {course.published ? 'Unpublish' : 'Publish'}
+  </button>
+
+  <button
+    type="button"
+    className={styles.refreshButton}
+    onClick={() => archiveCourse(course)}
+  >
+    Archive
+  </button>
+</div>
+
+<small>
+  Status: {course.published ? 'Published' : 'Unpublished / Archived'}
+</small>
 
       <label>Assign Academy tutors</label>
 
