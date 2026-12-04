@@ -63,6 +63,14 @@
   color: #e2c36d;
 }
 
+.art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .art span {
   font: 600 58px 'Cormorant Garamond', serif;
   letter-spacing: .12em;

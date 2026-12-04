@@ -42,6 +42,27 @@ export default function EventDetails() {
     <Link to="/events" className={styles.kicker}>← ALL EVENTS</Link>
     <h1>{event?.title || 'UpperRoom SOAR Summit'}</h1>
     <p className={styles.lead}>{event?.description || 'A gathering for encounter, growth and purpose.'}</p>
+{event?.banner && (
+  <div style={{
+    width: '100%',
+    margin: '24px 0',
+    overflow: 'hidden',
+    borderRadius: '12px',
+  }}>
+    <img
+      src={event.banner}
+      alt={`${event.title} event flyer`}
+      style={{
+        display: 'block',
+        width: '100%',
+        maxHeight: '520px',
+        objectFit: 'contain',
+        background: '#f8f7f3',
+        borderRadius: '12px',
+      }}
+    />
+  </div>
+)}
     <div className={styles.prose}>
       <h2>Event details</h2>
       <p>{event?.dateLabel || (event?.date ? new Date(event.date).toLocaleDateString() : 'Date to be announced')} · {event?.venue || 'Venue to be announced'}</p>

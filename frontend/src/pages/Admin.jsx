@@ -68,6 +68,8 @@ export default function Admin() {
   const [bookForm, setBookForm] = useState(emptyBook);
   const [courseForm, setCourseForm] = useState(emptyCourse);
   const [bookFile, setBookFile] = useState(null);
+  const [eventFlyer, setEventFlyer] = useState(null);
+  const [eventFlyerPreview, setEventFlyerPreview] = useState('');
 
   const [tab, setTab] = useState('overview');
   const [message, setMessage] = useState('');
@@ -162,21 +164,47 @@ async function saveCourseTutors(courseId) {
     refreshDashboard();
   }, []);
 
-  async function submitEvent(event) {
-    event.preventDefault();
-    setMessage('');
-
-    try {
-      await api.post('/events', form);
-      setMessage('Your event has been created successfully.');
-      setForm(emptyEvent);
-      await loadEvents();
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || 'Unable to create the event.'
-      );
-    }
+useEffect(() => {
+  if (!eventFlyer) {
+    setEventFlyerPreview('');
+    return;
   }
+
+  const previewUrl = URL.createObjectURL(eventFlyer);
+  setEventFlyerPreview(previewUrl);
+
+  return () => URL.revokeObjectURL(previewUrl);
+}, [eventFlyer]);
+
+
+ async function submitEvent(event) {
+  event.preventDefault();
+  setMessage('');
+
+  try {
+    const payload = new FormData();
+
+    Object.entries(form).forEach(([key, value]) => {
+      payload.append(key, value);
+    });
+
+    if (eventFlyer) {
+      payload.append('eventFlyer', eventFlyer);
+    }
+
+    await api.post('/events', payload);
+
+    setMessage('Your event has been created successfully.');
+    setForm(emptyEvent);
+    setEventFlyer(null);
+
+    await loadEvents();
+  } catch (error) {
+    setMessage(
+      error.response?.data?.message || 'Unable to create the event.'
+    );
+  }
+}
 
   async function submitBook(event) {
     event.preventDefault();
@@ -556,6 +584,60 @@ async function saveCourseTutors(courseId) {
                     value={form.venue}
                     onChange={(e) => setForm({ ...form, venue: e.target.value })}
                   />
+		
+		<div className={styles.uploadBox}>
+  <label>Event flyer (optional)</label>
+
+  <p className={styles.fieldHint}>
+    Upload your event poster or flyer. Accepted formats: JPG, PNG and WEBP.
+    Maximum size: 8 MB.
+  </p>
+
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+
+      if (!file) {
+        setEventFlyer(null);
+        return;
+      }
+
+      if (file.size > 8 * 1024 * 1024) {
+        setMessage('Flyer image must not exceed 8 MB.');
+        e.target.value = '';
+        setEventFlyer(null);
+        return;
+      }
+
+      setMessage('');
+      setEventFlyer(file);
+    }}
+  />
+
+  {eventFlyer && (
+    <small className={styles.selectedFile}>
+      Selected: {eventFlyer.name}
+    </small>
+  )}
+
+  {eventFlyerPreview && (
+    <div style={{ marginTop: '15px' }}>
+      <img
+        src={eventFlyerPreview}
+        alt="Event flyer preview"
+        style={{
+          width: '100%',
+          maxHeight: '280px',
+          objectFit: 'contain',
+          borderRadius: '10px',
+          border: '1px solid #e5e5e5',
+        }}
+      />
+    </div>
+  )}
+</div>
 
                   <button className={styles.primaryButton}>Create event</button>
                   {message && <small className={styles.formMessage}>{message}</small>}
