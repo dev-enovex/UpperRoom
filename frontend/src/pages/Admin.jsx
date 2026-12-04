@@ -84,9 +84,39 @@ export default function Admin() {
     navigation.find((item) => item.key === tab)?.label || 'Overview';
 
   async function loadEvents() {
-    const response = await api.get('/events?all=true');
+    const response = await api.get('/events/admin/all')
     setEvents(response.data.events || []);
   }
+
+async function updateEventStatus(event, status) {
+  const actionMessages = {
+    published: `Restore "${event.title}" to the public events page?`,
+    completed: `Mark "${event.title}" as completed? It will no longer appear publicly.`,
+    cancelled: `Cancel "${event.title}"? It will no longer appear publicly.`,
+    draft: `Move "${event.title}" back to draft?`,
+  };
+
+  const confirmed = window.confirm(
+    actionMessages[status] || 'Update this event?'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api.patch(`/events/${event._id}/status`, { status });
+
+    setMessage(
+      `"${event.title}" status updated to ${status}.`
+    );
+
+    await loadEvents();
+  } catch (error) {
+    setMessage(
+      error.response?.data?.message ||
+      'Unable to update event status.'
+    );
+  }
+}
 
   async function loadBooks() {
     const response = await api.get('/library/books');
@@ -660,21 +690,57 @@ useEffect(() => {
 
                   {events.length ? (
                     <div className={styles.recordList}>
-                      {events.map((event) => (
-                        <article key={event._id} className={styles.record}>
-                          <div className={styles.recordMain}>
-                            <strong>{event.title}</strong>
-                            <span>{formatDate(event.date)} · {event.venue || 'Venue TBA'}</span>
-                          </div>
-                          <span className={`${styles.status} ${
-                            event.status === 'published'
-                              ? styles.published
-                              : styles.draft
-                          }`}>
-                            {event.status || 'draft'}
-                          </span>
-                        </article>
-                      ))}
+                    {events.map((event) => (
+  <article key={event._id} className={styles.record}>
+    <div className={styles.recordMain}>
+      <strong>{event.title}</strong>
+
+      <span>
+        {formatDate(event.date)} · {event.venue || 'Venue TBA'}
+      </span>
+
+      <div className={styles.eventActions}>
+        {event.status !== 'completed' && (
+          <button
+            type="button"
+            className={styles.eventActionButton}
+            onClick={() => updateEventStatus(event, 'completed')}
+          >
+            Mark completed
+          </button>
+        )}
+
+        {event.status !== 'cancelled' && (
+          <button
+            type="button"
+            className={styles.eventActionButton}
+            onClick={() => updateEventStatus(event, 'cancelled')}
+          >
+            Cancel event
+          </button>
+        )}
+
+        {event.status !== 'published' && (
+          <button
+            type="button"
+            className={styles.eventActionButton}
+            onClick={() => updateEventStatus(event, 'published')}
+          >
+            Restore / Publish
+          </button>
+        )}
+      </div>
+    </div>
+
+    <span className={`${styles.status} ${
+      event.status === 'published'
+        ? styles.published
+        : styles.draft
+    }`}>
+      {event.status || 'draft'}
+    </span>
+  </article>
+))}
                     </div>
                   ) : (
                     <div className={styles.emptyState}>

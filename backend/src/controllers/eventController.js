@@ -13,6 +13,18 @@ export async function listEvents(req, res) {
   res.json({ events });
 }
 
+export async function listAdminEvents(req, res) {
+  try {
+    const events = await Event.find({}).sort({ date: 1 });
+    return res.json({ events });
+  } catch (error) {
+    console.error('List admin events error:', error);
+    return res.status(500).json({
+      message: 'Unable to load events.',
+    });
+  }
+}
+
 export async function getEvent(req, res) {
   const event = await Event.findById(req.params.id);
 
@@ -88,6 +100,51 @@ export async function createEvent(req, res) {
 
     res.status(500).json({
       message: 'Unable to create event. Please try again.',
+    });
+  }
+}
+
+export async function updateEventStatus(req, res) {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      'draft',
+      'published',
+      'cancelled',
+      'completed',
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid event status.',
+      });
+    }
+
+    const event = await Event.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found.',
+      });
+    }
+
+    return res.json({
+      message: 'Event status updated successfully.',
+      event,
+    });
+  } catch (error) {
+    console.error('Update event status error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to update event status.',
     });
   }
 }

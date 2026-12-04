@@ -1320,3 +1320,48 @@
     min-width: unset;
   }
 }
+
+/* EVENT MANAGEMENT ACTIONS */
+
+.eventActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.eventActionButton {
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid #e8e2d5;
+  border-radius: 5px;
+  background: #fff;
+  color: #8c6a2b;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.eventActionButton:hover {
+  background: #f8f3e8;
+  border-color: #c9a45c;
+}
+
+.eventActionButton:focus-visible {
+  outline: 2px solid #c9a45c;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .eventActions {
+    gap: 6px;
+  }
+
+  .eventActionButton {
+    min-height: 34px;
+    padding: 7px 9px;
+  }
+}
