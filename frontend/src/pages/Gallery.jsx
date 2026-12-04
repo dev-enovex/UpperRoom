@@ -1,4 +1,6 @@
 
+import { useEffect, useState } from 'react';
+import { X, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './Gallery.module.css';
 
 const moments = [
@@ -25,6 +27,49 @@ const moments = [
 ];
 
 export default function Gallery() {
+  const [selectedIndex, setSelectedIndex] = useState(null);
+
+  const selectedMoment =
+    selectedIndex !== null ? moments[selectedIndex] : null;
+
+  const imageUrl = selectedMoment
+    ? `/gallery/${selectedMoment[0]}`
+    : '';
+
+  const closeViewer = () => setSelectedIndex(null);
+
+  const showPrevious = () => {
+    setSelectedIndex((current) =>
+      current === 0 ? moments.length - 1 : current - 1
+    );
+  };
+
+  const showNext = () => {
+    setSelectedIndex((current) =>
+      current === moments.length - 1 ? 0 : current + 1
+    );
+  };
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeViewer();
+      if (event.key === 'ArrowLeft') showPrevious();
+      if (event.key === 'ArrowRight') showNext();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedIndex]);
+
   return (
     <section className={styles.page}>
 
@@ -45,11 +90,20 @@ export default function Gallery() {
         <div className={styles.grid}>
           {moments.map(([src, alt], index) => (
             <figure className={styles.photo} key={src}>
-              <img
-                src={`/gallery/${src}`}
-                alt={alt}
-                loading={index < 4 ? 'eager' : 'lazy'}
-              />
+              <button
+                type="button"
+                className={styles.photoButton}
+                onClick={() => setSelectedIndex(index)}
+                aria-label={`View full image: ${alt}`}
+              >
+                <img
+                  src={`/gallery/${src}`}
+                  alt={alt}
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                />
+                <span className={styles.zoomHint}>VIEW PHOTO</span>
+              </button>
+
               <figcaption>
                 <span>UPPER ROOM SOAR</span>
                 <span>{String(index + 1).padStart(2, '0')}</span>
@@ -63,6 +117,88 @@ export default function Gallery() {
           will be added as our journey continues.
         </p>
       </div>
+
+      {/* FULL-SCREEN IMAGE VIEWER */}
+      {selectedMoment && (
+        <div
+          className={styles.lightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image viewer"
+          onClick={closeViewer}
+        >
+          <div
+            className={styles.lightboxContent}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {/* TOP CONTROLS */}
+            <div className={styles.lightboxToolbar}>
+              <span className={styles.imageCounter}>
+                {String(selectedIndex + 1).padStart(2, '0')} / {moments.length}
+              </span>
+
+              <div className={styles.toolbarActions}>
+                <a
+                  href={imageUrl}
+                  download={selectedMoment[0]}
+                  className={styles.downloadButton}
+                  aria-label="Download this photograph"
+                  title="Download photograph"
+                >
+                  <Download size={19} />
+                  <span>Download</span>
+                </a>
+
+                <button
+                  type="button"
+                  className={styles.closeButton}
+                  onClick={closeViewer}
+                  aria-label="Close image viewer"
+                  title="Close"
+                >
+                  <X size={25} />
+                </button>
+              </div>
+            </div>
+
+            {/* PREVIOUS IMAGE */}
+            <button
+              type="button"
+              className={`${styles.navButton} ${styles.previousButton}`}
+              onClick={showPrevious}
+              aria-label="Previous photograph"
+            >
+              <ChevronLeft size={30} />
+            </button>
+
+            {/* COMPLETE IMAGE */}
+            <div className={styles.imageStage}>
+              <img
+                key={imageUrl}
+                src={imageUrl}
+                alt={selectedMoment[1]}
+                className={styles.fullImage}
+              />
+            </div>
+
+            {/* NEXT IMAGE */}
+            <button
+              type="button"
+              className={`${styles.navButton} ${styles.nextButton}`}
+              onClick={showNext}
+              aria-label="Next photograph"
+            >
+              <ChevronRight size={30} />
+            </button>
+
+            {/* IMAGE DESCRIPTION */}
+            <div className={styles.imageDescription}>
+              <span>{selectedMoment[1]}</span>
+              <span>UPPER ROOM SOAR SUMMIT</span>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
