@@ -13,9 +13,9 @@ import {
   Clock,
   Award,
   ClipboardList,
-  Send
+  Send,
+  ChevronRight
 } from 'lucide-react';
-
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './AcademyLearning.module.css';
