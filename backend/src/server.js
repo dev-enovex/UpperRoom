@@ -15,7 +15,7 @@ import ticketRoutes from './routes/ticketRoutes.js';
 import libraryRoutes from './routes/libraryRoutes.js';
 import academyRoutes from './routes/academyRoutes.js';
 import aiTutorRoutes from './routes/aiTutorRoutes.js';
-
+import academyCommunicationRoutes from './routes/academyCommunicationRoutes.js';
 import {
   paystackWebhook,
   flutterwaveWebhook
@@ -98,6 +98,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/academy', academyRoutes);
+app.use('/api/academy/communication', academyCommunicationRoutes);
 app.use('/api/academy/ai', aiTutorRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/payments', paymentRoutes);

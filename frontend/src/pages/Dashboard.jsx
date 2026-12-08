@@ -25,6 +25,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './Dashboard.module.css';
+import StudentTutorMessages from './StudentTutorMessages';
+
 
 export default function Dashboard() {
   const { user, updateProfilePhoto } = useAuth();
@@ -553,6 +555,7 @@ export default function Dashboard() {
           </div>
         )}
       </section>
+<StudentTutorMessages />
 
       {/* STUDENT LEARNING INTELLIGENCE */}
       {intelligence && (
