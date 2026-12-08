@@ -696,194 +696,199 @@ export default function AcademyLearning() {
               </section>
 
 
-              <section style={{ marginTop: '36px' }}>
-                <h3>
-                  <ClipboardList
-                    size={21}
-                    style={{ verticalAlign: 'middle', marginRight: 8 }}
-                  />
-                  Course assessments
-                </h3>
 
-                <p>
-                  Complete your quizzes and assignments. Your assessment
-                  performance contributes to your overall learning record.
-                </p>
 
-                {assessmentLoading && <p>Loading assessments...</p>}
 
-                {assessmentMessage && !activeAssessment && (
-                  <p className={styles.message}>{assessmentMessage}</p>
-                )}
+           
+<section className={styles.assessmentSection}>
+  <div className={styles.assessmentHeading}>
+    <div className={styles.assessmentHeadingIcon}>
+      <ClipboardList size={23} />
+    </div>
+    <div>
+      <span>TEST YOUR KNOWLEDGE</span>
+      <h3>Course assessments</h3>
+      <p>
+        Complete your quizzes and assignments to demonstrate
+        your understanding and track your learning progress.
+      </p>
+    </div>
+  </div>
 
-                {!assessmentLoading && assessments.length === 0 && (
-                  <div className={styles.empty}>
-                    <ClipboardList size={28} />
-                    <p>
-                      No published assessments are available for this
-                      course yet. Check back when your tutor publishes them.
-                    </p>
-                  </div>
-                )}
+  {assessmentLoading && (
+    <p className={styles.assessmentLoading}>
+      Loading your assessments...
+    </p>
+  )}
 
-                {assessments.map(assessment => (
-                  <article
-                    key={assessment._id}
-                    style={{
-                      border: '1px solid #e3dfd4',
-                      borderRadius: 12,
-                      padding: 18,
-                      marginBottom: 14,
-                      background: '#fff'
-                    }}
+  {assessmentMessage && !activeAssessment && (
+    <p className={styles.message}>{assessmentMessage}</p>
+  )}
+
+  {!assessmentLoading && assessments.length === 0 && (
+    <div className={styles.empty}>
+      <ClipboardList size={28} />
+      <p>
+        No published assessments are available for this
+        course yet. Check back when your tutor publishes them.
+      </p>
+    </div>
+  )}
+
+  <div className={styles.assessmentList}>
+    {assessments.map((assessment, index) => (
+      <article
+        key={assessment._id}
+        className={styles.assessmentCard}
+      >
+        <div className={styles.assessmentCardTop}>
+          <span className={styles.assessmentNumber}>
+            ASSESSMENT {String(index + 1).padStart(2, '0')}
+          </span>
+          <span className={styles.assessmentType}>
+            {assessment.type === 'quiz' ? 'QUIZ' : 'ASSIGNMENT'}
+          </span>
+        </div>
+
+        <h4>{assessment.title}</h4>
+        <p>{assessment.description}</p>
+
+        <div className={styles.assessmentMeta}>
+          <span>
+            {assessment.totalMarks} marks
+          </span>
+          <span>
+            Pass mark: {assessment.passMark}
+          </span>
+          {assessment.dueDate && (
+            <span>
+              Due: {new Date(assessment.dueDate).toLocaleString()}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className={styles.assessmentOpen}
+          onClick={() => openAssessment(assessment)}
+        >
+          {assessment.type === 'quiz'
+            ? 'Take quiz'
+            : 'Submit assignment'}
+          <ChevronRight size={17} />
+        </button>
+      </article>
+    ))}
+  </div>
+
+  {activeAssessment && (
+    <form
+      onSubmit={submitAssessment}
+      className={styles.assessmentSession}
+    >
+      <div className={styles.assessmentSessionHeader}>
+        <span>SOAR ACADEMY · ASSESSMENT SESSION</span>
+        <h3>{activeAssessment.title}</h3>
+        <p>{activeAssessment.instructions}</p>
+
+        <div className={styles.assessmentSessionMeta}>
+          <span>
+            {activeAssessment.type === 'quiz' ? 'Quiz' : 'Assignment'}
+          </span>
+          <span>{activeAssessment.totalMarks} marks</span>
+          <span>Pass mark: {activeAssessment.passMark}</span>
+        </div>
+      </div>
+
+      {activeAssessment.type === 'quiz' ? (
+        <div className={styles.assessmentQuestions}>
+          {activeAssessment.questions.map((question, index) => (
+            <div
+              key={question._id}
+              className={styles.assessmentQuestion}
+            >
+              <span className={styles.questionNumber}>
+                QUESTION {String(index + 1).padStart(2, '0')}
+              </span>
+
+              <h4>{question.prompt}</h4>
+
+              <div className={styles.assessmentOptions}>
+                {question.options.map((option, optionIndex) => (
+                  <label
+                    key={optionIndex}
+                    className={
+                      answers[question._id] === String(optionIndex)
+                        ? styles.assessmentOptionSelected
+                        : styles.assessmentOption
+                    }
                   >
-                    <div style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      flexWrap: 'wrap'
-                    }}>
-                      <div>
-                        <strong>{assessment.title}</strong>
-                        <p>{assessment.description}</p>
-                        <small>
-                          {assessment.type === 'quiz' ? 'Quiz' : 'Assignment'}
-                          {' - '}
-                          {assessment.totalMarks} marks
-                          {' - '}
-                          Pass mark: {assessment.passMark}
-                        </small>
-                      </div>
+                    <input
+                      type="radio"
+                      name={`question-${question._id}`}
+                      value={optionIndex}
+                      checked={
+                        answers[question._id] === String(optionIndex)
+                      }
+                      onChange={event =>
+                        setAnswers(previous => ({
+                          ...previous,
+                          [question._id]: event.target.value
+                        }))
+                      }
+                    />
 
-                      <button onClick={() => openAssessment(assessment)}>
-                        {assessment.type === 'quiz'
-                          ? 'Take quiz'
-                          : 'Submit assignment'}
-                      </button>
-                    </div>
+                    <span className={styles.optionLetter}>
+                      {String.fromCharCode(65 + optionIndex)}
+                    </span>
 
-                    {assessment.dueDate && (
-                      <small>
-                        Due: {new Date(assessment.dueDate).toLocaleString()}
-                      </small>
-                    )}
-                  </article>
+                    <span>{option}</span>
+                  </label>
                 ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={styles.assignmentFields}>
+          <label htmlFor="assignment-response">
+            Your assignment response
+          </label>
 
-                {activeAssessment && (
-                  <form
-                    onSubmit={submitAssessment}
-                    style={{
-                      border: '1px solid #c4a24b',
-                      borderRadius: 14,
-                      padding: 22,
-                      marginTop: 20,
-                      background: '#fff'
-                    }}
-                  >
-                    <h3>{activeAssessment.title}</h3>
-                    <p>{activeAssessment.instructions}</p>
+          <textarea
+            id="assignment-response"
+            value={submissionText}
+            onChange={event =>
+              setSubmissionText(event.target.value)
+            }
+            rows={8}
+            placeholder="Write your assignment response here..."
+          />
 
-                    {activeAssessment.type === 'quiz' ? (
-                      activeAssessment.questions.map((question, index) => (
-                        <div
-                          key={question._id}
-                          style={{
-                            padding: '16px 0',
-                            borderBottom: '1px solid #eee'
-                          }}
-                        >
-                          <strong>
-                            {index + 1}. {question.prompt}
-                          </strong>
+          <label htmlFor="assignment-url">
+            Assignment document link
+            <span> (optional)</span>
+          </label>
 
-                          <div style={{
-                            display: 'grid',
-                            gap: 10,
-                            marginTop: 12
-                          }}>
-                            {question.options.map((option, optionIndex) => (
-                              <label
-                                key={optionIndex}
-                                style={{
-                                  display: 'flex',
-                                  gap: 10,
-                                  alignItems: 'center',
-                                  cursor: 'pointer'
-                                }}
-                              >
-                                <input
-                                  type="radio"
-                                  name={`question-${question._id}`}
-                                  value={optionIndex}
-                                  checked={
-                                    answers[question._id] === String(optionIndex)
-                                  }
-                                  onChange={event =>
-                                    setAnswers(previous => ({
-                                      ...previous,
-                                      [question._id]: event.target.value
-                                    }))
-                                  }
-                                />
-                                {option}
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <label>
-                          Your assignment response
-                        </label>
+          <input
+            id="assignment-url"
+            type="url"
+            value={submissionUrl}
+            onChange={event =>
+              setSubmissionUrl(event.target.value)
+            }
+            placeholder="https://..."
+          />
+        </div>
+      )}
 
-                        <textarea
-                          value={submissionText}
-                          onChange={event =>
-                            setSubmissionText(event.target.value)
-                          }
-                          rows={7}
-                          placeholder="Write your assignment response here..."
-                          style={{
-                            width: '100%',
-                            padding: 12,
-                            margin: '10px 0 18px',
-                            borderRadius: 8,
-                            border: '1px solid #ccc',
-                            resize: 'vertical'
-                          }}
-                        />
+      {assessmentMessage && (
+        <p className={styles.message}>
+          {assessmentMessage}
+        </p>
+      )}
 
-                        <label>
-                          Assignment document link (optional)
-                        </label>
-
-                        <input
-                          type="url"
-                          value={submissionUrl}
-                          onChange={event =>
-                            setSubmissionUrl(event.target.value)
-                          }
-                          placeholder="https://..."
-                          style={{
-                            width: '100%',
-                            padding: 12,
-                            margin: '10px 0 18px',
-                            borderRadius: 8,
-                            border: '1px solid #ccc'
-                          }}
-                        />
-                      </>
-                    )}
-
-                    {assessmentMessage && (
-                      <p className={styles.message}>
-                        {assessmentMessage}
-                      </p>
-                    )}
-
-                    {assessmentResult && (
+                        {assessmentResult && (
                       <div className={styles.certificate}>
                         <strong>
                           Your score: {assessmentResult.score}/
