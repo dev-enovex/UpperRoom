@@ -18,7 +18,8 @@ import {
   Clock3,
   BookMarked,
   TrendingUp,
-  ChevronRight
+  ChevronRight,
+  Camera
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
