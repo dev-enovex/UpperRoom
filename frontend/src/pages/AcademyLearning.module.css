@@ -716,54 +716,75 @@
   line-height: 1.6;
 }
 
+
 .assessmentActions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 11px;
-  padding: 20px 25px;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px 25px;
   border-top: 1px solid #eeece6;
-  background: #fdfdfb;
+  background: #faf9f6;
 }
 
-.assessmentSubmit,
-.assessmentClose {
+.assessmentActions button {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 19px;
+  gap: 10px;
+  min-width: 175px;
+  min-height: 48px;
+  padding: 0 22px;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1;
   cursor: pointer;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, transform 0.2s ease;
 }
 
-.assessmentSubmit {
+.assessmentActions .assessmentSubmit {
   border: 1px solid #10182d;
   color: #fff;
   background: #10182d;
+  box-shadow: 0 4px 10px rgba(16, 24, 45, 0.12);
 }
 
-.assessmentSubmit:hover:not(:disabled) {
+.assessmentActions .assessmentSubmit:hover:not(:disabled) {
+  border-color: #263653;
+  color: #e3c66f;
   background: #263653;
+  transform: translateY(-1px);
 }
 
-.assessmentSubmit:disabled {
+.assessmentActions .assessmentSubmit:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
 }
 
-.assessmentClose {
-  border: 1px solid #dedfe3;
-  color: #4e5666;
+.assessmentActions .assessmentClose {
+  border: 1px solid #d9dce2;
+  color: #394256;
   background: #fff;
 }
 
-.assessmentClose:hover {
-  background: #f0f1f3;
+.assessmentActions .assessmentClose:hover {
+  border-color: #b89a48;
+  color: #10182d;
+  background: #f8f3e5;
+  transform: translateY(-1px);
+}
+
+.assessmentActions button:focus-visible {
+  outline: 3px solid rgba(184, 154, 72, 0.35);
+  outline-offset: 3px;
 }
 
 /* Responsive assessment layout */
