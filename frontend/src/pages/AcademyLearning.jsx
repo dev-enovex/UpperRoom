@@ -902,19 +902,20 @@ export default function AcademyLearning() {
                       </div>
                     )}
 
-                    <div style={{
-                      display: 'flex',
-                      gap: 12,
-                      flexWrap: 'wrap',
-                      marginTop: 20
-                    }}>
-                      <button type="submit" disabled={submitting}>
-                        <Send size={15} style={{ marginRight: 6 }} />
+                    
+                    <div className={styles.assessmentActions}>
+                      <button
+                        type="submit"
+                        className={styles.assessmentSubmit}
+                        disabled={submitting}
+                      >
+                        <Send size={15} />
                         {submitting ? 'Submitting...' : 'Submit assessment'}
                       </button>
 
                       <button
                         type="button"
+                        className={styles.assessmentClose}
                         onClick={() => {
                           setActiveAssessment(null);
                           setAssessmentMessage('');
@@ -924,6 +925,7 @@ export default function AcademyLearning() {
                         Close
                       </button>
                     </div>
+
                   </form>
                 )}
               </section>
