@@ -836,7 +836,6 @@ export async function listTutorCourses(req, res) {
     );
 
     const totalLessons = course.lessons.length;
-
     const students = courseEnrollments.map(enrollment => {
       const completed = enrollment.completedLessons.length;
 
@@ -863,6 +862,14 @@ export async function listTutorCourses(req, res) {
       level: course.level,
       duration: course.duration,
       totalLessons,
+      lessons: course.lessons.map(lesson => ({
+        _id: lesson._id,
+        title: lesson.title,
+        description: lesson.description,
+        videoUrl: lesson.videoUrl,
+        resourceUrl: lesson.resourceUrl,
+        order: lesson.order
+      })),
       studentCount: students.length,
       students
     };

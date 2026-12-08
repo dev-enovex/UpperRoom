@@ -12,7 +12,10 @@ import {
   Send,
   ExternalLink,
   LayoutDashboard,
-  Camera
+  Camera,
+  ArrowLeft,
+  PlayCircle,
+  FileText
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +28,7 @@ export default function TutorDashboard() {
   const [courses, setCourses] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
+  const [selectedCourse, setSelectedCourse] = useState(null);
   const [grades, setGrades] = useState({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -80,6 +84,16 @@ export default function TutorDashboard() {
     ),
     [submissions]
   );
+
+  function openCourse(course) {
+    setSelectedCourse(course);
+    setError('');
+    setMessage('');
+  }
+
+  function closeCourse() {
+    setSelectedCourse(null);
+  }
 
   async function gradeSubmission(submissionId) {
     const grade = grades[submissionId] || {};
@@ -300,7 +314,8 @@ export default function TutorDashboard() {
         </article>
       </section>
 
-      <nav className={styles.tabs}>
+      {!selectedCourse && (
+  <nav className={styles.tabs}>
         <button
           className={activeTab === 'overview' ? styles.activeTab : ''}
           onClick={() => setActiveTab('overview')}
@@ -325,8 +340,160 @@ export default function TutorDashboard() {
           )}
         </button>
       </nav>
+    )}
 
-      {(activeTab === 'overview' || activeTab === 'courses') && (
+      {selectedCourse && (
+        <section className={styles.courseWorkspace}>
+          <button
+            type="button"
+            className={styles.backToCourses}
+            onClick={closeCourse}
+          >
+            <ArrowLeft size={16} />
+            Back to My Courses
+          </button>
+
+          <div className={styles.workspaceHeader}>
+            <span className={styles.kicker}>TUTOR COURSE WORKSPACE</span>
+            <h2>{selectedCourse.title}</h2>
+            <p>
+              {selectedCourse.description ||
+                'Manage your teaching activities and support your learners.'}
+            </p>
+
+            <div className={styles.courseMeta}>
+              <span>
+                <GraduationCap size={15} />
+                {selectedCourse.level || 'Course'}
+              </span>
+              <span>
+                <Clock3 size={15} />
+                {selectedCourse.duration || 'Duration to be announced'}
+              </span>
+              <span>
+                <BookOpen size={15} />
+                {selectedCourse.lessons?.length || 0} lessons
+              </span>
+              <span>
+                <Users size={15} />
+                {selectedCourse.studentCount || 0} students
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.workspaceSection}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.kicker}>LEARNING CONTENT</span>
+                <h2>Course lessons</h2>
+              </div>
+            </div>
+
+            {selectedCourse.lessons?.length ? (
+              <div className={styles.lessonList}>
+                {selectedCourse.lessons.map((lesson, index) => (
+                  <article className={styles.lessonCard} key={lesson._id || index}>
+                    <div className={styles.lessonNumber}>
+                      {index + 1}
+                    </div>
+
+                    <div className={styles.lessonContent}>
+                      <h3>{lesson.title}</h3>
+                      <p>
+                        {lesson.description || 'No lesson description provided.'}
+                      </p>
+
+                      <div className={styles.lessonLinks}>
+                        {lesson.videoUrl && (
+                          <a
+                            href={lesson.videoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={styles.resourceLink}
+                          >
+                            <PlayCircle size={15} />
+                            Watch lesson
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+
+                        {lesson.resourceUrl && (
+                          <a
+                            href={lesson.resourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={styles.resourceLink}
+                          >
+                            <FileText size={15} />
+                            Open learning resource
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.empty}>
+                <BookOpen size={30} />
+                <h3>No lessons added yet</h3>
+                <p>Course lessons will appear here when an administrator adds them.</p>
+              </div>
+            )}
+          </div>
+
+          <div className={styles.workspaceSection}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.kicker}>LEARNER ACTIVITY</span>
+                <h2>Student progress</h2>
+              </div>
+              <span className={styles.muted}>
+                {selectedCourse.studentCount || 0} enrolled students
+              </span>
+            </div>
+
+            {selectedCourse.students?.length ? (
+              <div className={styles.workspaceStudents}>
+                {selectedCourse.students.map(student => (
+                  <div
+                    className={styles.workspaceStudent}
+                    key={student.enrollmentId}
+                  >
+                    <div className={styles.studentInfo}>
+                      <strong>{student.fullName}</strong>
+                      <span>{student.email || 'Student account'}</span>
+                    </div>
+
+                    <div className={styles.workspaceProgress}>
+                      <strong>{student.progress}%</strong>
+                      <div className={styles.progressTrack}>
+                        <div
+                          className={styles.progressFill}
+                          style={{ width: `${student.progress}%` }}
+                        />
+                      </div>
+                      <span>
+                        {student.completed}/{student.total} lessons completed
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.empty}>
+                <Users size={30} />
+                <h3>No enrolled students yet</h3>
+                <p>Student enrolments will appear here.</p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+
+      {!selectedCourse && (activeTab === 'overview' || activeTab === 'courses') && (
         <section className={styles.section}>
           <div className={styles.sectionHeading}>
             <div>
@@ -345,7 +512,20 @@ export default function TutorDashboard() {
           ) : (
             <div className={styles.courseGrid}>
               {courses.map(course => (
-                <article className={styles.courseCard} key={course._id}>
+                <article
+  className={`${styles.courseCard} ${styles.clickableCourseCard}`}
+  key={course._id}
+  onClick={() => openCourse(course)}
+  onKeyDown={event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCourse(course);
+    }
+  }}
+  role="button"
+  tabIndex={0}
+  aria-label={`Open ${course.title} course workspace`}
+>
                   <div className={styles.courseTop}>
                     <div className={styles.courseIcon}><BookOpen size={22} /></div>
                     <span className={styles.level}>{course.level}</span>
