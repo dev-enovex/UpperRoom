@@ -47,11 +47,14 @@ export default function StudentTutorMessages({ view = 'student' }) {
       err.response?.data?.message ||
       'Unable to load your conversations.'
     );
-  } finally {
+    } finally {
     setLoading(false);
   }
 }
 
+  useEffect(() => {
+    loadOverview();
+  }, []);
 
   async function openTutorConversation(tutor, course) {
     try {
