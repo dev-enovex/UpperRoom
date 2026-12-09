@@ -25,6 +25,10 @@ export default function StudentTutorMessages({ view = 'student' }) {
   const [notice, setNotice] = useState('');
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
+  const totalUnread = conversations.reduce(
+    (total, conversation) => total + (conversation.unreadCount || 0),
+    0
+  );
 
  async function loadOverview() {
   try {
@@ -223,16 +227,24 @@ function getTutorName(tutor) {
     ? 'Connect with the tutors guiding your enrolled courses.'
     : 'View and reply to messages from students in your assigned courses.'}
 </p>
-        </div>
+                </div>
 
-        <button
-          type="button"
-          className={styles.refreshButton}
-          onClick={loadOverview}
-          aria-label="Refresh tutors and messages"
-        >
-          <RefreshCw size={17} />
-        </button>
+        <div className={styles.headingActions}>
+          {totalUnread > 0 && (
+            <span className={styles.unread} role="status">
+              {totalUnread} unread
+            </span>
+          )}
+
+                  <button
+            type="button"
+            className={styles.refreshButton}
+            onClick={loadOverview}
+            aria-label="Refresh tutors and messages"
+          >
+            <RefreshCw size={17} />
+          </button>
+        </div>
       </div>
 
       {error && (

@@ -36,6 +36,13 @@
   line-height: 1.7;
 }
 
+.headingActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .refreshButton,
 .backButton {
   display: grid;
