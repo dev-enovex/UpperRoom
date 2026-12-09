@@ -12,7 +12,7 @@ import {
 import api from '../services/api';
 import styles from './StudentTutorMessages.module.css';
 
-export default function StudentTutorMessages() {
+export default function StudentTutorMessages({ view = 'student' }) {
   const [tutors, setTutors] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [activeConversation, setActiveConversation] = useState(null);
@@ -26,30 +26,32 @@ export default function StudentTutorMessages() {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
 
-  async function loadOverview() {
-    try {
-      setError('');
+ async function loadOverview() {
+  try {
+    setError('');
 
-      const [tutorResult, conversationResult] = await Promise.all([
-        api.get('/academy/communication/tutors'),
-        api.get('/academy/communication/conversations')
-      ]);
+    const conversationResult = await api.get(
+      '/academy/communication/conversations'
+    );
 
+    setConversations(conversationResult.data.conversations || []);
+
+    if (view === 'student') {
+      const tutorResult = await api.get('/academy/communication/tutors');
       setTutors(tutorResult.data.tutors || []);
-      setConversations(conversationResult.data.conversations || []);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        'Unable to load your tutors and conversations.'
-      );
-    } finally {
-      setLoading(false);
+    } else {
+      setTutors([]);
     }
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      'Unable to load your conversations.'
+    );
+  } finally {
+    setLoading(false);
   }
+}
 
-  useEffect(() => {
-    loadOverview();
-  }, []);
 
   async function openTutorConversation(tutor, course) {
     try {
@@ -168,11 +170,11 @@ export default function StudentTutorMessages() {
     }
   }
 
-  function getTutorName(tutor) {
-    return [tutor?.firstName, tutor?.lastName]
-      .filter(Boolean)
-      .join(' ') || 'Your tutor';
-  }
+function getTutorName(tutor) {
+  return [tutor?.firstName, tutor?.lastName]
+    .filter(Boolean)
+    .join(' ') || (view === 'student' ? 'Your tutor' : 'Student');
+}
 
   function getInitials(person) {
     return `${person?.firstName?.[0] || ''}${person?.lastName?.[0] || ''}`
@@ -199,17 +201,25 @@ export default function StudentTutorMessages() {
     );
   }
 
-  const activeTutor = activeConversation?.tutor;
+  const activeTutor = view === 'student'
+  ? activeConversation?.tutor
+  : activeConversation?.student;
 
   return (
     <section className={styles.section}>
       <div className={styles.heading}>
         <div>
-          <span className={styles.kicker}>STUDENT SUPPORT</span>
-          <h2>My Tutors & Messages</h2>
-          <p>
-            Connect with the tutors guiding your enrolled courses.
-          </p>
+         <span className={styles.kicker}>
+  {view === 'student' ? 'STUDENT SUPPORT' : 'TUTOR WORKSPACE'}
+</span>
+<h2>
+  {view === 'student' ? 'My Tutors & Messages' : 'Student Messages'}
+</h2>
+<p>
+  {view === 'student'
+    ? 'Connect with the tutors guiding your enrolled courses.'
+    : 'View and reply to messages from students in your assigned courses.'}
+</p>
         </div>
 
         <button
@@ -236,60 +246,61 @@ export default function StudentTutorMessages() {
 
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
-          <div className={styles.sidebarHeading}>
-            <h3>Your tutors</h3>
-            <span>{tutors.length}</span>
-          </div>
 
-          {tutors.length === 0 ? (
-            <div className={styles.empty}>
-              <UserRound size={25} />
-              <p>No tutors are assigned to your enrolled courses yet.</p>
+
+{view === 'student' && (
+  <>
+    <div className={styles.sidebarHeading}>
+      <h3>Your tutors</h3>
+      <span>{tutors.length}</span>
+    </div>
+
+    {tutors.length === 0 ? (
+      <div className={styles.empty}>
+        <UserRound size={25} />
+        <p>No tutors are assigned to your enrolled courses yet.</p>
+      </div>
+    ) : (
+      <div className={styles.tutorList}>
+        {tutors.map(tutor => (
+          <article className={styles.tutorItem} key={tutor._id}>
+            <div className={styles.person}>
+              {tutor.profilePhoto ? (
+                <img src={tutor.profilePhoto} alt={getTutorName(tutor)} />
+              ) : (
+                <span>{getInitials(tutor)}</span>
+              )}
             </div>
-          ) : (
-            <div className={styles.tutorList}>
-              {tutors.map(tutor => (
-                <article className={styles.tutorItem} key={tutor._id}>
-                  <div className={styles.person}>
-                    {tutor.profilePhoto ? (
-                      <img
-                        src={tutor.profilePhoto}
-                        alt={getTutorName(tutor)}
-                      />
-                    ) : (
-                      <span>{getInitials(tutor)}</span>
-                    )}
-                  </div>
 
-                  <div className={styles.tutorDetails}>
-                    <strong>{getTutorName(tutor)}</strong>
-                    <small>
-                      {tutor.courses.length} assigned course
-                      {tutor.courses.length === 1 ? '' : 's'}
-                    </small>
-                  </div>
+            <div className={styles.tutorDetails}>
+              <strong>{getTutorName(tutor)}</strong>
+              <small>
+                {tutor.courses.length} assigned course
+                {tutor.courses.length === 1 ? '' : 's'}
+              </small>
+            </div>
 
-                  <div className={styles.courseButtons}>
-                    {tutor.courses.map(course => (
-                      <button
-                        type="button"
-                        key={course._id}
-                        disabled={opening}
-                        onClick={() =>
-                          openTutorConversation(tutor, course)
-                        }
-                      >
-                        <MessageCircle size={14} />
-                        {course.title}
-                      </button>
-                    ))}
-                  </div>
-                </article>
+            <div className={styles.courseButtons}>
+              {tutor.courses.map(course => (
+                <button
+                  type="button"
+                  key={course._id}
+                  disabled={opening}
+                  onClick={() => openTutorConversation(tutor, course)}
+                >
+                  <MessageCircle size={14} />
+                  {course.title}
+                </button>
               ))}
             </div>
-          )}
+          </article>
+        ))}
+      </div>
+    )}
 
-          <div className={styles.divider} />
+    <div className={styles.divider} />
+  </>
+)}
 
           <div className={styles.sidebarHeading}>
             <h3>Conversations</h3>
@@ -298,8 +309,10 @@ export default function StudentTutorMessages() {
 
           {conversations.length === 0 ? (
             <div className={styles.emptySmall}>
-              Your conversations will appear here.
-            </div>
+  {view === 'student'
+    ? 'Your conversations will appear here.'
+    : 'Messages from your students will appear here.'}
+</div>
           ) : (
             <div className={styles.conversationList}>
               {conversations.map(conversation => {
@@ -318,7 +331,9 @@ export default function StudentTutorMessages() {
                     }
                   >
                     <div className={styles.conversationInfo}>
-                      <strong>{getTutorName(conversation.tutor)}</strong>
+<strong>
+  {getTutorName(view === 'student' ? conversation.tutor : conversation.student)}
+</strong>
                       <small>{conversation.course?.title}</small>
                       <span>
                         {conversation.lastMessage || 'Start your conversation'}
@@ -343,11 +358,14 @@ export default function StudentTutorMessages() {
               <div className={styles.chatEmptyIcon}>
                 <MessageCircle size={30} />
               </div>
-              <h3>Your learning conversations</h3>
-              <p>
-                Select a tutor and course to start a conversation.
-                Your messages and replies will appear here.
-              </p>
+              <h3>
+  {view === 'student' ? 'Your learning conversations' : 'Student conversations'}
+</h3>
+             <p>
+  {view === 'student'
+    ? 'Select a tutor and course to start a conversation. Your messages and replies will appear here.'
+    : 'Select a student conversation to read their messages and send a reply.'}
+</p>
             </div>
           ) : (
             <>
@@ -395,14 +413,19 @@ export default function StudentTutorMessages() {
                   <div className={styles.emptyMessages}>
                     <BookOpen size={25} />
                     <p>
-                      This is the beginning of your conversation.
-                      Send your tutor a message.
-                    </p>
+  {view === 'student'
+    ? 'This is the beginning of your conversation. Send your tutor a message.'
+    : 'This is the beginning of your conversation. Send a message to your student.'}
+</p>
                   </div>
                 ) : (
                   messages.map(item => {
                     const own =
-                      item.sender?._id === activeConversation.student?._id;
+  item.sender?._id === (
+    view === 'student'
+      ? activeConversation.student?._id
+      : activeConversation.tutor?._id
+  );
 
                     return (
                       <div
@@ -428,7 +451,9 @@ export default function StudentTutorMessages() {
                 <textarea
                   value={content}
                   onChange={event => setContent(event.target.value)}
-                  placeholder="Write a message to your tutor..."
+                  placeholder={view === 'student'
+  ? 'Write a message to your tutor...'
+  : 'Write a reply to your student...'}
                   maxLength={5000}
                   rows={2}
                   required

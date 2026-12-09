@@ -20,6 +20,7 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import StudentTutorMessages from './StudentTutorMessages';
 import styles from './TutorDashboard.module.css';
 
 export default function TutorDashboard() {
@@ -313,6 +314,9 @@ export default function TutorDashboard() {
           </div>
         </article>
       </section>
+	{!selectedCourse && (
+  <StudentTutorMessages view="tutor" />
+)}
 
       {!selectedCourse && (
   <nav className={styles.tabs}>
