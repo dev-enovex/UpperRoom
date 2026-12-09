@@ -42,8 +42,22 @@ app.use(
   })
 );
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'https://upper-room-company.vercel.app',
+  'https://upperroomsoarcompany.com',
+  'https://www.upperroomsoarcompany.com',
+  'http://localhost:5173'
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173'
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('Not allowed by CORS'));
+  }
 }));
 
 // Connect to MongoDB before handling API requests.
