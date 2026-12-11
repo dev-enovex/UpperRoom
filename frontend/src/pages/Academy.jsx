@@ -1,3 +1,4 @@
+import SEO from '../components/SEO';
 import { useEffect, useState } from 'react';
 import { Code2, Palette, BrainCircuit, Database, ShieldCheck, Smartphone, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -42,7 +43,13 @@ export default function Academy() {
   catch(err){setMessage(err.response?.data?.message||'We could not submit your enrolment. Please try again.');}
   finally{setBusy(false);}
  }
- return <section className={styles.page}>
+  return (
+  <>
+   <SEO
+    title="SOAR Academy | Technology and Professional Skills Training"
+    description="Explore SOAR Academy by Upper Room SOAR Company. Discover practical training pathways in web development, graphics design, photography, data analytics, cybersecurity and digital marketing."
+   />
+   <section className={styles.page}>
   <div className={styles.hero}><span className={styles.kicker}>LEARN · BUILD · CONTRIBUTE</span><h1>Grow your capacity at <em>SOAR Academy</em></h1><p>Practical and professional skills for productive engagement and meaningful contribution. Explore our technology learning tracks and express your interest in enrolling.</p><div className={styles.heroActions}><a href="#learning-tracks">Explore learning tracks <ArrowRight size={16}/></a>{user&&<Link to="/academy/learning">Open my classroom <ArrowRight size={16}/></Link>}<span>Accessible training · Subsidised rates · Scholarship opportunities where available</span></div></div>
   <section className={styles.intro}><span className={styles.kicker}>OUR APPROACH</span><h2>Skills that serve a purpose.</h2><p>SOAR Academy is Upper Room SOAR Company's skills-development initiative. Our aim is to make relevant learning accessible and help individuals grow in competence, character and capacity. Course schedules, fees, delivery format and available scholarships will be communicated by the Academy team for each cohort.</p></section>
   <section className={styles.tracks} id="learning-tracks"><div className={styles.sectionHead}><div><span className={styles.kicker}>TECHNOLOGY LEARNING PATHWAYS</span><h2>Choose a learning track</h2></div><p>Starter pathways that the Academy can schedule and deliver in cohorts.</p></div>
@@ -51,5 +58,7 @@ export default function Academy() {
   <section className={styles.bottom}><CheckCircle2/><div><h2>Not sure where to begin?</h2><p>Tell us about your interests and current experience. The Academy team can guide you towards a suitable learning pathway.</p></div><a href="mailto:upperroomsoarsummit@gmail.com">Contact the Academy</a></section>
   {selected&&<div className={styles.overlay} role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><form className={styles.modal} onSubmit={enroll}><button type="button" className={styles.close} onClick={()=>setSelected(null)} aria-label="Close">×</button><span className={styles.kicker}>SOAR ACADEMY ENROLMENT</span><h2>{selected.title}</h2><p>{selected.desc}</p>{!user&&<div className={styles.signin}>Please <Link to="/account">sign in or create an account</Link> before submitting your enrolment.</div>}<label>Full name<input required value={form.fullName} onChange={e=>setForm({...form,fullName:e.target.value})}/></label><label>Phone / WhatsApp<input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="e.g. 080..."/></label><label>Current experience<select value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>What would you like to achieve?<textarea value={form.goals} onChange={e=>setForm({...form,goals:e.target.value})} placeholder="Tell us briefly about your learning goals"/></label>{message&&<p className={styles.feedback}>{message}</p>}<button className={styles.submit} disabled={busy||!user}>{busy?'Submitting…':'Submit enrolment interest'}</button></form></div>}
   {message&&!selected&&<div className={styles.toast}>{message}</div>}
- </section>;
+   </section>
+  </>
+ );
 }

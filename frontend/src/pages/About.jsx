@@ -1,7 +1,14 @@
+import SEO from '../components/SEO';
 import { Link } from 'react-router-dom';
 import styles from './Content.module.css';
 export default function About() {
-  return <section className={styles.page}>
+return (
+  <>
+    <SEO
+      title="About Upper Room SOAR Company | Our Identity and Mission"
+      description="Discover Upper Room SOAR Company, a Christ-centred discipleship and development platform raising spiritually empowered believers to influence society through biblical wisdom and practical responsibility."
+    />
+    <section className={styles.page}>
     <header className={styles.pageHero}><span className={styles.kicker}>ABOUT UPPER ROOM SOAR COMPANY</span>
     <h1>Who <em>We Are</em></h1>
     <p className={styles.lead}>A Christ-centred discipleship and development platform.</p></header>
@@ -25,5 +32,7 @@ export default function About() {
       <blockquote>We tarry in the Upper Room so that we can manifest the wisdom, power and influence of Christ beyond its walls.</blockquote>
       <p className={styles.inlineLinks}><Link to="/vision">Explore our vision</Link><Link to="/initiatives">How we fulfil our mandate</Link></p>
     </div>
-  </section>;
+    </section>
+  </>
+  );
 }

@@ -1,3 +1,4 @@
+import SEO from '../components/SEO';
 import styles from './Content.module.css';
 const pillars = [
  ["Kingdom Advancement and Societal Influence","Advancing the interests of God’s Kingdom across every sector of society and seeing godly wisdom and values influence leadership, governance and societal structures."],
@@ -8,7 +9,13 @@ const pillars = [
  ['Intercession and the Expression of God’s Life','Raising consistent intercession for our systems, nations and the world while embodying the love, wisdom and character of God in our everyday engagements.']
 ];
 export default function Vision() {
- return <section className={styles.page}>
+ return (
+ <>
+  <SEO
+   title="Our Vision and Mission | Upper Room SOAR Company"
+   description="Explore the vision and mission of Upper Room SOAR Company: advancing God's Kingdom, raising influential leaders, empowering communities and transforming society through discipleship and practical service."
+  />
+  <section className={styles.page}>
   <header className={styles.pageHero}><span className={styles.kicker}>OUR VISION & MISSION</span><h1>Kingdom influence in <em>every sphere.</em></h1></header>
   <div className={styles.prose}>
    <h2>Our Vision</h2>
@@ -21,5 +28,7 @@ export default function Vision() {
   </div>
   <div className={styles.pillarList}>{pillars.map(([title,body],i)=><article key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></article>)}</div>
   <div className={styles.prose}><h2>Our Mission</h2><blockquote>To cultivate a community of Kingdom ambassadors whose lives, leadership, craftsmanship, and influence bear witness to the reign of Christ, advancing His purposes across every sphere of society through discipleship, excellence, innovation, and transformational service.</blockquote></div>
- </section>;
+  </section>
+ </>
+ );
 }

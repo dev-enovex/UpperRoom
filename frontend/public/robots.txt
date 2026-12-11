@@ -1,4 +1,4 @@
 ﻿User-agent: *
 Allow: /
 
-Sitemap: https://upperroomsoarcompany.com/sitemap.xml
+Sitemap: https://www.upperroomsoarcompany.com/sitemap.xml

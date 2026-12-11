@@ -1,8 +1,14 @@
+﻿import SEO from '../components/SEO';
 import styles from './Content.module.css';
 
 export default function Leadership() {
-  return (
-    <section className={styles.page}>
+    return (
+    <>
+      <SEO
+        title="Our Leadership | Ijoma, Chisom Jessica - Upper Room SOAR"
+        description="Meet Ijoma, Chisom Jessica, Lead Visionary of Upper Room SOAR Company, and learn about her passion for Christian discipleship, leadership, mentorship and Kingdom advancement."
+      />
+      <section className={styles.page}>
       <header className={styles.pageHero}><span className={styles.kicker}>LEADERSHIP</span>
       <h1>Meet our <em>Lead Visionary</em></h1>
       <p className={styles.lead}>Lead Visionary, Upper Room SOAR Company</p></header>
@@ -29,6 +35,7 @@ export default function Leadership() {
           <p>Away from her work and ministry engagements, Ijoma enjoys writing, acting, cooking and spending quality time with loved ones.</p>
         </div>
       </div>
-    </section>
+      </section>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-
+import SEO from '../components/SEO';
 import { Link } from 'react-router-dom';
 import {
   HandCoins,
@@ -47,8 +47,13 @@ const options = [
 ];
 
 export default function Partner() {
-  return (
-    <section className={styles.page}>
+    return (
+    <>
+      <SEO
+        title="Partner With Us | Support Upper Room SOAR Company"
+        description="Partner with Upper Room SOAR Company to transform underserved communities through financial sponsorship, medical outreach, relief materials, skills training and volunteer support."
+      />
+      <section className={styles.page}>
 
       <header className={styles.pageHero}>
         <span className={styles.kicker}>PARTNER WITH US</span>
@@ -170,6 +175,7 @@ export default function Partner() {
         </Link>
       </div>
 
-    </section>
+       </section>
+    </>
   );
 }

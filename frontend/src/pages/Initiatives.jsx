@@ -1,4 +1,4 @@
-
+import SEO from '../components/SEO';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -46,8 +46,13 @@ const items = [
 ];
 
 export default function Initiatives() {
-  return (
-    <section className={styles.page}>
+    return (
+    <>
+      <SEO
+        title="Our Initiatives | SOAR Summit, Academy and Outreach"
+        description="Discover Upper Room SOAR Company's initiatives, including SOAR Summit, community outreach, SOAR Academy and fellowship programmes equipping believers for spiritual growth and practical impact."
+      />
+      <section className={styles.page}>
       <header className={styles.pageHero}>
         <span className={styles.kicker}>HOW WE FULFIL OUR MANDATE</span>
         <h1>Our <em>Initiatives</em></h1>
@@ -94,6 +99,7 @@ export default function Initiatives() {
           </article>
         ))}
       </div>
-    </section>
+      </section>
+    </>
   );
 }

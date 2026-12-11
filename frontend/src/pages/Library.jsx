@@ -1,3 +1,4 @@
+import SEO from '../components/SEO';
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Search, ExternalLink, LibraryBig } from 'lucide-react';
 import api from '../services/api';
@@ -36,7 +37,13 @@ export default function Library() {
   const apiOrigin=(api.defaults.baseURL||'http://localhost:5000/api').replace(/\/api\/?$/,'');
   const getDownloadHref=book=>{const target=book.downloadUrl||book.fileUrl||'';return target.startsWith('http')?target:`${apiOrigin}${target}`;};
 
-  return <section className={styles.page}>
+    return (
+    <>
+      <SEO
+        title="Online Library | Books and Learning Resources - Upper Room SOAR"
+        description="Explore the Upper Room SOAR Library, a collection of books and learning resources covering Christian spiritual growth, biblical studies, leadership, practical development and social transformation."
+      />
+      <section className={styles.page}>
     <div className={styles.hero}>
       <span className={styles.kicker}>READ · LEARN · GROW</span>
       <h1>The Upper Room <em>Library</em></h1>
@@ -63,5 +70,7 @@ export default function Library() {
           : <div className={styles.empty}><BookOpen size={30}/><h3>{query || category !== 'All categories' || subcategory !== 'All topics' ? 'No matching books yet' : 'The library is being populated'}</h3><p>Our subject areas are ready. Book titles and reading files will appear here as the Upper Room team adds approved resources to the catalogue.</p><span>Check back as the collection grows.</span></div>}
       </div>
     </div>
-  </section>;
+      </section>
+    </>
+  );
 }

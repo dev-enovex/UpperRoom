@@ -1,4 +1,4 @@
-
+import SEO from '../components/SEO';
 import { useEffect, useState } from 'react';
 import { X, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './Gallery.module.css';
@@ -70,8 +70,13 @@ export default function Gallery() {
     };
   }, [selectedIndex]);
 
-  return (
-    <section className={styles.page}>
+    return (
+    <>
+      <SEO
+        title="Photo Gallery | Upper Room SOAR Company"
+        description="Explore photographs and memorable moments from Upper Room SOAR Summit, featuring Christian worship, biblical teaching, fellowship, learning and community."
+      />
+      <section className={styles.page}>
 
       {/* TOP BANNER */}
       <div className={styles.heading}>
@@ -199,6 +204,7 @@ export default function Gallery() {
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </>
   );
 }
