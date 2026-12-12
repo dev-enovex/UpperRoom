@@ -19,8 +19,11 @@
 
 .header {
   flex-wrap: wrap;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  padding: 20px;
+  background: #111c2e;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 12px;
+  color: #e8edf5;
 }
 
 .header h2 {
