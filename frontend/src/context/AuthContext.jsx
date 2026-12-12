@@ -22,6 +22,51 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+    // Automatically log users out after 10 minutes of inactivity
+  useEffect(() => {
+    if (!user) return;
+
+    const INACTIVITY_LIMIT = 10 * 60 * 1000;
+    let inactivityTimer;
+
+    const logoutAfterInactivity = () => {
+      localStorage.removeItem('urs_token');
+      setUser(null);
+    };
+
+    const resetInactivityTimer = () => {
+      clearTimeout(inactivityTimer);
+
+      inactivityTimer = setTimeout(
+        logoutAfterInactivity,
+        INACTIVITY_LIMIT
+      );
+    };
+
+    const activityEvents = [
+      'mousemove',
+      'mousedown',
+      'keydown',
+      'scroll',
+      'touchstart',
+      'click'
+    ];
+
+    activityEvents.forEach(event => {
+      window.addEventListener(event, resetInactivityTimer);
+    });
+
+    resetInactivityTimer();
+
+    return () => {
+      clearTimeout(inactivityTimer);
+
+      activityEvents.forEach(event => {
+        window.removeEventListener(event, resetInactivityTimer);
+      });
+    };
+  }, [user]);
+
   const login = async (payload) => {
     const { data } = await api.post('/auth/login', payload);
     localStorage.setItem('urs_token', data.token);
