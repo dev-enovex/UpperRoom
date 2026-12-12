@@ -862,7 +862,7 @@ export async function listTutorCourses(req, res) {
       level: course.level,
       duration: course.duration,
       totalLessons,
-      lessons: course.lessons.map(lesson => ({
+            lessons: course.lessons.map(lesson => ({
         _id: lesson._id,
         title: lesson.title,
         description: lesson.description,
@@ -870,6 +870,19 @@ export async function listTutorCourses(req, res) {
         resourceUrl: lesson.resourceUrl,
         order: lesson.order
       })),
+      assessments: course.assessments
+        .filter(assessment => assessment.type === 'assignment')
+        .map(assessment => ({
+          _id: assessment._id,
+          title: assessment.title,
+          description: assessment.description,
+          instructions: assessment.instructions,
+          totalMarks: assessment.totalMarks,
+          passMark: assessment.passMark,
+          dueDate: assessment.dueDate,
+          published: assessment.published,
+          order: assessment.order
+        })),
       studentCount: students.length,
       students
     };
@@ -967,7 +980,141 @@ export async function gradeAssignment(req, res) {
   });
 }
 
-// Tutor grades assignments only in courses assigned to them
+// Tutors create assignments only for courses assigned to them
+export async function createTutorAssignment(req, res) {
+  const { courseId } = req.params;
+  const {
+    title,
+    description,
+    instructions,
+    totalMarks,
+    passMark,
+    dueDate
+  } = req.body;
+
+  if (!mongoose.isValidObjectId(courseId)) {
+    return res.status(400).json({ message: 'Invalid course ID.' });
+  }
+
+  if (!title?.trim()) {
+    return res.status(400).json({
+      message: 'An assignment title is required.'
+    });
+  }
+
+  const course = await AcademyCourse.findById(courseId);
+
+  if (!course) {
+    return res.status(404).json({ message: 'Course not found.' });
+  }
+
+  const isAssignedTutor = course.tutors.some(
+    tutorId => String(tutorId) === String(req.user._id)
+  );
+
+  if (!isAssignedTutor) {
+    return res.status(403).json({
+      message: 'You are not assigned to teach this course.'
+    });
+  }
+
+  const parsedTotal = Number(totalMarks || 100);
+  const parsedPass = Number(passMark ?? 50);
+
+  if (
+    !Number.isFinite(parsedTotal) ||
+    !Number.isFinite(parsedPass) ||
+    parsedTotal <= 0 ||
+    parsedPass < 0 ||
+    parsedPass > parsedTotal
+  ) {
+    return res.status(400).json({
+      message: 'Please provide valid assignment marks and pass mark.'
+    });
+  }
+
+  const enrolledCount = await AcademyEnrollment.countDocuments({
+    courseTitle: course.title,
+    status: 'enrolled'
+  });
+
+  course.assessments.push({
+    title: title.trim(),
+    description: description || '',
+    type: 'assignment',
+    instructions: instructions || '',
+    totalMarks: parsedTotal,
+    passMark: parsedPass,
+    durationMinutes: 0,
+    dueDate: dueDate || null,
+    questions: [],
+    published: false,
+    order: course.assessments.length + 1
+  });
+
+  await course.save();
+
+  res.status(201).json({
+    message: `Assignment created as a draft for ${enrolledCount} enrolled student(s).`,
+    assessment: course.assessments[course.assessments.length - 1],
+    enrolledCount
+  });
+}
+
+// Tutors publish or unpublish assignments in their assigned courses
+export async function updateTutorAssignment(req, res) {
+  const { courseId, assessmentId } = req.params;
+
+  if (
+    !mongoose.isValidObjectId(courseId) ||
+    !mongoose.isValidObjectId(assessmentId)
+  ) {
+    return res.status(400).json({
+      message: 'Invalid course or assignment ID.'
+    });
+  }
+
+  const course = await AcademyCourse.findById(courseId);
+
+  if (!course) {
+    return res.status(404).json({ message: 'Course not found.' });
+  }
+
+  const isAssignedTutor = course.tutors.some(
+    tutorId => String(tutorId) === String(req.user._id)
+  );
+
+  if (!isAssignedTutor) {
+    return res.status(403).json({
+      message: 'You are not assigned to teach this course.'
+    });
+  }
+
+  const assessment = course.assessments.id(assessmentId);
+
+  if (!assessment || assessment.type !== 'assignment') {
+    return res.status(404).json({
+      message: 'Assignment not found.'
+    });
+  }
+
+  if (typeof req.body.published !== 'boolean') {
+    return res.status(400).json({
+      message: 'A valid publish status is required.'
+    });
+  }
+
+  assessment.published = req.body.published;
+  await course.save();
+
+  res.json({
+    message: assessment.published
+      ? 'Assignment published successfully.'
+      : 'Assignment unpublished successfully.',
+    assessment
+  });
+}
+
 export async function gradeTutorAssignment(req, res) {
   const { score, feedback } = req.body;
 

@@ -22,6 +22,8 @@ import {
   listAssessmentSubmissions,
   gradeAssignment,
   gradeTutorAssignment,
+  createTutorAssignment,
+  updateTutorAssignment,
   listTutorCourses,
   listTutorSubmissions,
 } from '../controllers/academyController.js';
@@ -84,6 +86,22 @@ r.patch(
   protect,
   tutorOnly,
   gradeTutorAssignment
+);
+
+// Tutors create assignments for students enrolled in their courses
+r.post(
+  '/tutor/courses/:courseId/assignments',
+  protect,
+  tutorOnly,
+  createTutorAssignment
+);
+
+// Tutors publish or unpublish their course assignments
+r.patch(
+  '/tutor/courses/:courseId/assignments/:assessmentId',
+  protect,
+  tutorOnly,
+  updateTutorAssignment
 );
 
 // Student classroom

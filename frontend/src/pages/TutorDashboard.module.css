@@ -928,3 +928,137 @@
     grid-template-columns: 45px minmax(0, 1fr);
   }
 }
+
+/* Tutor assignment management */
+.assignmentForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #eee9df;
+  border-radius: 11px;
+  background: #fffefa;
+}
+
+.assignmentField {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.assignmentFieldFull {
+  grid-column: 1 / -1;
+}
+
+.assignmentField label {
+  color: #34435a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.assignmentField input,
+.assignmentField textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e5e0d6;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  font-size: 12px;
+}
+
+.assignmentField textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+.assignmentField input:focus,
+.assignmentField textarea:focus {
+  border-color: #b38a43;
+}
+
+.assignmentSubmit,
+.assignmentToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #17243b;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.assignmentSubmit:disabled,
+.assignmentToggle:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.assignmentList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.assignmentCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #eee9df;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.assignmentCard h3 {
+  margin: 0 0 6px;
+  color: #17243b;
+  font-size: 13px;
+}
+
+.assignmentCard p {
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.assignmentStatus {
+  display: inline-block;
+  margin-top: 7px;
+  color: #94702e;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.assignmentToggle {
+  flex-shrink: 0;
+  background: #94702e;
+}
+
+@media (max-width: 600px) {
+  .assignmentForm {
+    grid-template-columns: 1fr;
+    padding: 15px;
+  }
+
+  .assignmentFieldFull {
+    grid-column: auto;
+  }
+
+  .assignmentCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -31,6 +31,15 @@ export default function TutorDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [grades, setGrades] = useState({});
+  const [assignmentForm, setAssignmentForm] = useState({
+    title: '',
+    description: '',
+    instructions: '',
+    totalMarks: '100',
+    passMark: '50',
+    dueDate: ''
+  });
+  const [assignmentSaving, setAssignmentSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState('');
@@ -56,14 +65,17 @@ export default function TutorDashboard() {
         api.get('/academy/tutor/submissions')
       ]);
 
-      setCourses(results[0].data.courses || []);
+      const updatedCourses = results[0].data.courses || [];
+      setCourses(updatedCourses);
       setSubmissions(results[1].data.submissions || []);
       setError('');
+      return updatedCourses;
     } catch (err) {
       setError(
         err.response?.data?.message ||
         'Unable to load your tutor workspace. Please try again.'
       );
+      return [];
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -128,6 +140,96 @@ export default function TutorDashboard() {
       setError(
         err.response?.data?.message ||
         'Unable to grade this assignment. Please try again.'
+      );
+    } finally {
+      setSaving('');
+    }
+  }
+
+  function updateAssignmentForm(field, value) {
+    setAssignmentForm(current => ({
+      ...current,
+      [field]: value
+    }));
+  }
+
+  async function createAssignment(event) {
+    event.preventDefault();
+
+    if (!selectedCourse) return;
+
+    if (!assignmentForm.title.trim()) {
+      setError('Please enter an assignment title.');
+      return;
+    }
+
+    setAssignmentSaving(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const response = await api.post(
+        `/academy/tutor/courses/${selectedCourse._id}/assignments`,
+        {
+          ...assignmentForm,
+          totalMarks: Number(assignmentForm.totalMarks),
+          passMark: Number(assignmentForm.passMark),
+          dueDate: assignmentForm.dueDate || null
+        }
+      );
+
+      setMessage(response.data.message || 'Assignment created successfully.');
+      setAssignmentForm({
+        title: '',
+        description: '',
+        instructions: '',
+        totalMarks: '100',
+        passMark: '50',
+        dueDate: ''
+      });
+
+      const updatedCourses = await loadDashboard();
+
+      setSelectedCourse(current =>
+  current
+    ? updatedCourses.find(course => course._id === current._id) || current
+    : current
+);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to create this assignment. Please try again.'
+      );
+    } finally {
+      setAssignmentSaving(false);
+    }
+  }
+
+  async function toggleAssignmentPublication(assessmentId, published) {
+    if (!selectedCourse) return;
+
+    setSaving(assessmentId);
+    setError('');
+    setMessage('');
+
+    try {
+      const response = await api.patch(
+        `/academy/tutor/courses/${selectedCourse._id}/assignments/${assessmentId}`,
+        { published }
+      );
+
+      setMessage(response.data.message || 'Assignment status updated.');
+      const updatedCourses = await loadDashboard();
+
+      setSelectedCourse(current =>
+        current
+          ? updatedCourses.find(course => course._id === current._id) || current
+          : current
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to update assignment status. Please try again.'
       );
     } finally {
       setSaving('');
@@ -384,6 +486,138 @@ export default function TutorDashboard() {
               </span>
             </div>
           </div>
+
+<div className={styles.workspaceSection}>
+  <p>ASSIGNMENT MANAGEMENT</p>
+  <h2>Course assignments</h2>
+  <p>
+    Create an assignment for all students enrolled in this course.
+  </p>
+
+  {selectedCourse.studentCount > 0 ? (
+    <form className={styles.assignmentForm} onSubmit={createAssignment}>
+      <div className={`${styles.assignmentField} ${styles.assignmentFieldFull}`}>
+        <label>Assignment title</label>
+        <input
+          type="text"
+          value={assignmentForm.title}
+          onChange={event => updateAssignmentForm('title', event.target.value)}
+          placeholder="Enter assignment title"
+          required
+        />
+      </div>
+
+      <div className={`${styles.assignmentField} ${styles.assignmentFieldFull}`}>
+        <label>Description</label>
+        <textarea
+          value={assignmentForm.description}
+          onChange={event => updateAssignmentForm('description', event.target.value)}
+          placeholder="Briefly describe the assignment"
+        />
+      </div>
+
+      <div className={`${styles.assignmentField} ${styles.assignmentFieldFull}`}>
+        <label>Instructions for students</label>
+        <textarea
+          value={assignmentForm.instructions}
+          onChange={event => updateAssignmentForm('instructions', event.target.value)}
+          placeholder="Explain what students should do"
+        />
+      </div>
+
+      <div className={styles.assignmentField}>
+        <label>Total marks</label>
+        <input
+          type="number"
+          min="1"
+          value={assignmentForm.totalMarks}
+          onChange={event => updateAssignmentForm('totalMarks', event.target.value)}
+          required
+        />
+      </div>
+
+      <div className={styles.assignmentField}>
+        <label>Pass mark</label>
+        <input
+          type="number"
+          min="0"
+          value={assignmentForm.passMark}
+          onChange={event => updateAssignmentForm('passMark', event.target.value)}
+          required
+        />
+      </div>
+
+      <div className={styles.assignmentField}>
+        <label>Due date (optional)</label>
+        <input
+          type="date"
+          value={assignmentForm.dueDate}
+          onChange={event => updateAssignmentForm('dueDate', event.target.value)}
+        />
+      </div>
+
+      <div className={styles.assignmentFieldFull}>
+        <button
+          type="submit"
+          className={styles.assignmentSubmit}
+          disabled={assignmentSaving}
+        >
+          {assignmentSaving ? 'Creating assignment...' : 'Create assignment draft'}
+        </button>
+      </div>
+    </form>
+  ) : (
+    <p>There are currently no enrolled students in this course.</p>
+  )}
+
+  <div className={styles.assignmentList}>
+    {selectedCourse.assessments?.length > 0 ? (
+      selectedCourse.assessments.map(assignment => (
+        <article className={styles.assignmentCard} key={assignment._id}>
+          <div>
+            <h3>{assignment.title}</h3>
+            <p>
+              {assignment.description ||
+                assignment.instructions ||
+                'No additional details provided.'}
+            </p>
+            <p>
+              {assignment.totalMarks} marks · Due:{' '}
+              {assignment.dueDate
+                ? new Date(assignment.dueDate).toLocaleDateString()
+                : 'No due date'}
+            </p>
+            <span className={styles.assignmentStatus}>
+              {assignment.published
+                ? 'Published to students'
+                : 'Draft — not visible to students'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.assignmentToggle}
+            disabled={saving === assignment._id}
+            onClick={() =>
+              toggleAssignmentPublication(
+                assignment._id,
+                !assignment.published
+              )
+            }
+          >
+            {saving === assignment._id
+              ? 'Updating...'
+              : assignment.published
+                ? 'Unpublish'
+                : 'Publish to students'}
+          </button>
+        </article>
+      ))
+    ) : (
+      <p>No assignments have been created for this course yet.</p>
+    )}
+  </div>
+</div>
 
           <div className={styles.workspaceSection}>
             <div className={styles.sectionHeading}>
