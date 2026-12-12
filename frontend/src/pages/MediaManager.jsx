@@ -42,6 +42,7 @@ export default function MediaManager() {
   const [previews, setPreviews] = useState([]);
   const [form, setForm] = useState(emptyMedia);
   const [editing, setEditing] = useState(null);
+  const [showEditor, setShowEditor] = useState(false);
   const fileInputRef = useRef(null);
 
   const loadMedia = useCallback(async () => {
@@ -170,8 +171,9 @@ export default function MediaManager() {
     }
   }
 
-  function startEditing(item) {
+    function startEditing(item) {
     setEditing(item._id);
+    setShowEditor(true);
     setForm({
       title: item.title || '',
       caption: item.caption || '',
@@ -271,9 +273,9 @@ export default function MediaManager() {
           type="button"
           className={styles.primaryButton}
           onClick={() => {
-            resetEditor();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+  resetEditor();
+  setShowEditor(true);
+}}
         >
           + Add Media
         </button>
@@ -282,7 +284,8 @@ export default function MediaManager() {
       {message && <div className={styles.success}>{message}</div>}
       {error && <div className={styles.error}>{error}</div>}
 
-      <section className={styles.editor}>
+        {showEditor && (
+        <section className={styles.editor}>
         <h3>{editing ? 'Edit Media Details' : 'Upload New Media'}</h3>
 
         <form onSubmit={editing ? saveChanges : handleUpload}>
@@ -408,19 +411,21 @@ export default function MediaManager() {
                     : 'Upload Selected Media'}
             </button>
 
-            {(editing || selectedFiles.length > 0) && (
               <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={resetEditor}
-                disabled={uploading || saving}
-              >
-                Cancel
-              </button>
-            )}
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => {
+                resetEditor();
+                setShowEditor(false);
+              }}
+              disabled={uploading || saving}
+            >
+              Cancel
+            </button>
           </div>
-        </form>
-      </section>
+           </form>
+        </section>
+      )}
 
       <section className={styles.library}>
         <div className={styles.libraryHeader}>
