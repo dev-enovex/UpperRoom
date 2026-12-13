@@ -7,6 +7,21 @@ import styles from './Auth.module.css';
 export default function VerifyEmail() {
   const { token } = useParams();
   const navigate = useNavigate();
+  const getCourseReturnUrl = () => {
+  try {
+    const savedCourse = JSON.parse(
+      localStorage.getItem('soar_selected_course') || 'null'
+    );
+
+    if (savedCourse?.courseId || savedCourse?.courseTitle) {
+      return `/account?mode=login&courseId=${encodeURIComponent(savedCourse.courseId || '')}&courseTitle=${encodeURIComponent(savedCourse.courseTitle || '')}`;
+    }
+  } catch {
+    // Continue to the normal login page if saved course data is unavailable.
+  }
+
+  return '/account';
+};
 
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -61,7 +76,7 @@ export default function VerifyEmail() {
                 <button
                   type="button"
                   className={styles.backToLogin}
-                  onClick={() => navigate('/account')}
+                  onClick={() => navigate(getCourseReturnUrl())}
                 >
                   Return to Login
                 </button>
@@ -86,7 +101,7 @@ export default function VerifyEmail() {
                 <button
                   type="button"
                   className={styles.backToLogin}
-                  onClick={() => navigate('/account')}
+                  onClick={() => navigate(getCourseReturnUrl())}
                 >
                   Back to Login
                 </button>

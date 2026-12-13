@@ -1,12 +1,9 @@
 ﻿
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './Auth.module.css';
-
-
-
 
 
 function EyeIcon({ visible }) {
@@ -40,8 +37,33 @@ function EyeIcon({ visible }) {
 }
 
 export default function Auth() {
-  const [mode, setMode] = useState('login');
+  const [searchParams] = useSearchParams();
+  const savedCourse = (() => {
+  try {
+    return JSON.parse(
+      localStorage.getItem('soar_selected_course') || 'null'
+    );
+  } catch {
+    return null;
+  }
+})();
 
+const courseId =
+  searchParams.get('courseId') || savedCourse?.courseId || '';
+
+const courseTitle =
+  searchParams.get('courseTitle') || savedCourse?.courseTitle || '';
+  const [mode, setMode] = useState(
+  searchParams.get('mode') === 'register' ? 'register' : 'login'
+);
+useEffect(() => {
+  if (courseId || courseTitle) {
+    localStorage.setItem(
+      'soar_selected_course',
+      JSON.stringify({ courseId, courseTitle })
+    );
+  }
+},[courseId, courseTitle]);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -185,13 +207,18 @@ export default function Auth() {
           password: form.password,
         });
 
-        if (signedInUser?.role === 'admin') {
-          navigate('/admin', { replace: true });
-        } else if (signedInUser?.role === 'tutor') {
-          navigate('/tutor', { replace: true });
-        } else {
-          navigate('/dashboard', { replace: true });
-        }
+if (signedInUser?.role === 'admin') {
+  navigate('/admin', { replace: true });
+} else if (signedInUser?.role === 'tutor') {
+  navigate('/tutor', { replace: true });
+} else if (courseId || courseTitle) {
+  navigate(
+    `/academy?courseId=${encodeURIComponent(courseId || '')}&courseTitle=${encodeURIComponent(courseTitle || '')}`,
+    { replace: true }
+  );
+} else {
+  navigate('/dashboard', { replace: true });
+}
       } else {
         const result = await register(form);
 
