@@ -75,10 +75,8 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (payload) => {
-    const { data } = await api.post('/auth/register', payload);
-    localStorage.setItem('urs_token', data.token);
-    setUser(data.user);
-    return data.user;
+  const { data } = await api.post('/auth/register', payload);
+    return data;
   };
 
   const updateProfilePhoto = async (file) => {

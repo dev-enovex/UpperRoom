@@ -22,6 +22,7 @@ import Admin from './pages/Admin';
 import styles from './App.module.css';
 import TutorDashboard from './pages/TutorDashboard';
 import ResetPassword from './pages/ResetPassword';
+import VerifyEmail from './pages/VerifyEmail';
 
 function getRoleHome(role) {
   if (role === 'admin') return '/admin';
@@ -68,6 +69,7 @@ export default function App() {
     <Route path="/events/:id" element={<EventDetails />} />
     <Route path="/account" element={<Auth />} />
     <Route path="/reset-password/:token" element={<ResetPassword />} />
+    <Route path="/verify-email/:token" element={<VerifyEmail />} />
     <Route path="/dashboard" element={<Guard role="attendee"><Dashboard /></Guard>} />
     <Route path="/tutor" element={<Guard role="tutor"><TutorDashboard /></Guard>} />
     <Route path="/admin" element={<Guard role="admin"><Admin /></Guard>} />

@@ -80,7 +80,23 @@ const schema = new mongoose.Schema({
     default: null,
     select: false,
   },
+  // Email verification tokens are stored as hashes, never as raw tokens.
+  emailVerificationPending: {
+    type: Boolean,
+    default: false,
+  },
 
+  emailVerificationTokenHash: {
+    type: String,
+    default: null,
+    select: false,
+  },
+
+  emailVerificationExpiresAt: {
+    type: Date,
+    default: null,
+    select: false,
+  },
   isVerified: {
     type: Boolean,
     default: false,

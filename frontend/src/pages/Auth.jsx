@@ -55,6 +55,9 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [registrationMessage, setRegistrationMessage] = useState('');
+  const [registrationEmail, setRegistrationEmail] = useState('');
+  const [resendMessage, setResendMessage] = useState('');
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -96,6 +99,9 @@ export default function Auth() {
     setConfirmPassword('');
     setShowPassword(false);
     setShowConfirmPassword(false);
+    setRegistrationEmail('');
+    setResendMessage('');
+    setVerificationRequired(false);
   };
 
   async function requestPasswordReset(event) {
@@ -129,64 +135,93 @@ export default function Auth() {
   }
 }
 
-
-  async function submit(event) {
-    event.preventDefault();
+  async function resendVerificationEmail() {
+    setResendMessage('');
     setError('');
-    setRegistrationMessage('');
-
-   if (mode === 'register') {
-  if (form.password !== confirmPassword) {
-    setError('Your passwords do not match. Please check and try again.');
-    return;
-  }
-
-  if (form.password.length < 8) {
-    setError('Your password must contain at least 8 characters.');
-    return;
-  }
-}
-
-    setBusy(true);
 
     try {
-      let signedInUser;
+      setBusy(true);
 
-      if (mode === 'login') {
-        signedInUser = await login({
-          email: form.email,
-          password: form.password,
-        });
-      } else {
-        signedInUser = await register(form);
-      }
+      const response = await api.post('/auth/resend-verification', {
+        email: registrationEmail || form.email.trim(),
+      });
 
-      if (
-        mode === 'register' &&
-        signedInUser?.tutorApplicationStatus === 'pending'
-      ) {
-        setRegistrationMessage(
-          'Your account has been created successfully. Your tutor application is awaiting administrator approval. You can access the Student Portal while you wait.'
-        );
-        return;
-      }
-
-      if (signedInUser?.role === 'admin') {
-        navigate('/admin', { replace: true });
-      } else if (signedInUser?.role === 'tutor') {
-        navigate('/tutor', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      setResendMessage(
+        response.data.message ||
+        'If an unverified account exists, a new verification link will be sent.'
+      );
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          'Unable to continue. Check your details and try again.'
+        'Unable to resend the verification email. Please try again.'
       );
     } finally {
       setBusy(false);
     }
   }
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setRegistrationMessage('');
+
+    if (mode === 'register') {
+      if (form.password !== confirmPassword) {
+        setError('Your passwords do not match. Please check and try again.');
+        return;
+      }
+
+      if (form.password.length < 8) {
+        setError('Your password must contain at least 8 characters.');
+        return;
+      }
+    }
+
+    setBusy(true);
+
+    try {
+      if (mode === 'login') {
+        const signedInUser = await login({
+          email: form.email,
+          password: form.password,
+        });
+
+        if (signedInUser?.role === 'admin') {
+          navigate('/admin', { replace: true });
+        } else if (signedInUser?.role === 'tutor') {
+          navigate('/tutor', { replace: true });
+        } else {
+          navigate('/dashboard', { replace: true });
+        }
+      } else {
+        const result = await register(form);
+
+        setRegistrationEmail(form.email.trim());
+        setRegistrationMessage(
+          result.message ||
+          'Your account has been created. Please check your email to verify your address before signing in.'
+        );
+      }
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message ||
+        'Unable to continue. Check your details and try again.';
+
+      if (
+        mode === 'login' &&
+        err.response?.status === 403 &&
+        errorMessage.toLowerCase().includes('verify your email')
+      ) {
+        setVerificationRequired(true);
+      } else {
+        setVerificationRequired(false);
+      }
+
+      setError(errorMessage);
+    } finally {
+      setBusy(false);
+    }
+  }
+
 
   return (
     <main className={styles.page}>
@@ -287,7 +322,8 @@ export default function Auth() {
         </p>
       </div>
 
-      <div className={styles.tabs} role="tablist" aria-label="Account access">
+      {!registrationMessage && (
+        <div className={styles.tabs} role="tablist" aria-label="Account access">
         <button
           type="button"
           role="tab"
@@ -308,8 +344,10 @@ export default function Auth() {
           Create account
         </button>
       </div>
-
+     )}
       <form className={styles.form} onSubmit={submit}>
+        {!registrationMessage && (
+          <>
         {mode === 'register' && (
           <>
             <div className={styles.nameRow}>
@@ -584,26 +622,67 @@ export default function Auth() {
           </div>
         )}
 
-        {registrationMessage && (
-          <div className={styles.inlineNotice} role="status">
-            <p>{registrationMessage}</p>
+          {verificationRequired && mode === 'login' && (
+          <div className={styles.inlineNotice}>
+            <p>Your email address must be verified before you can sign in.</p>
+
             <button
               type="button"
               className={styles.submit}
-              onClick={() => navigate('/dashboard', { replace: true })}
+              onClick={resendVerificationEmail}
+              disabled={busy}
             >
-              Continue to Student Portal
+              {busy ? 'Sending...' : 'Resend Verification Email'}
+            </button>
+
+            {resendMessage && (
+              <p role="status">{resendMessage}</p>
+            )}
+          </div>
+        )}
+          </>
+        )}
+
+        {registrationMessage && (
+          <div className={styles.inlineNotice} role="status">
+            <p>{registrationMessage}</p>
+
+            <p>
+              Verification email address: <strong>{registrationEmail}</strong>
+            </p>
+
+            <button
+              type="button"
+              className={styles.submit}
+              onClick={resendVerificationEmail}
+              disabled={busy}
+            >
+              {busy ? 'Sending...' : 'Resend Verification Email'}
+            </button>
+
+            {resendMessage && (
+              <p role="status">{resendMessage}</p>
+            )}
+
+            <button
+              type="button"
+              className={styles.backToLogin}
+              onClick={() => switchMode('login')}
+            >
+              Return to Login
             </button>
           </div>
         )}
 
-        <button className={styles.submit} type="submit" disabled={busy}>
-          {busy
+          {!registrationMessage && (
+          <button className={styles.submit} type="submit" disabled={busy}>
+            {busy
             ? 'Please wait...'
             : mode === 'login'
               ? 'Sign in to your account'
               : 'Create my account'}
         </button>
+      )}
       </form>
 
       <p className={styles.privacyNote}>
