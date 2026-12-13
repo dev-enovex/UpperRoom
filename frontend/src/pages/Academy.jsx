@@ -34,22 +34,34 @@ export default function Academy() {
  const [selected,setSelected]=useState(null);
  const [publishedCourses,setPublishedCourses]=useState([]);
  useEffect(()=>{api.get('/academy/courses').then(r=>setPublishedCourses(r.data.courses||[])).catch(()=>{});},[]);
- const displayedTracks = publishedCourses.length
-  ? publishedCourses.map((course) => {
-      const known = tracks.find((track) => track.title === course.title);
+const displayedTracks = [
+  ...tracks.map((track) => {
+    const publishedMatch = publishedCourses.find(
+      (course) => course.title === track.title
+    );
 
-      return {
-        ...(known || {
-          icon: Code2,
-          title: course.title,
-          level: course.level || 'Academy course',
-          desc: course.description || 'Explore this learning programme from SOAR Academy.',
-          skills: course.duration || 'Course details available',
-        }),
-        courseId: course._id,
-      };
-    })
-  : tracks;
+    return publishedMatch
+      ? { ...track, courseId: publishedMatch._id }
+      : track;
+  }),
+
+  ...publishedCourses
+    .filter(
+      (course) =>
+        !tracks.some((track) => track.title === course.title)
+    )
+    .map((course) => ({
+      icon: Code2,
+      title: course.title,
+      level: course.level || 'Academy course',
+      desc:
+        course.description ||
+        'Explore this learning programme from SOAR Academy.',
+      skills: course.duration || 'Course details available',
+      courseId: course._id,
+    })),
+];
+
 useEffect(() => {
   const courseId = searchParams.get('courseId');
   const courseTitle = searchParams.get('courseTitle');
