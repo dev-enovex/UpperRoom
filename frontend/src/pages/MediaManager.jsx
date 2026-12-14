@@ -503,17 +503,23 @@ function toggleSection(value) {
                 )}
 
                 <div className={styles.previewGrid}>
-                  {previews.map((url, index) => (
-                    <div className={styles.preview} key={url}>
-                      {selectedFiles[index].type.startsWith('video/') ? (
-                        <video src={url} controls />
-                      ) : (
-                        <img src={url} alt={selectedFiles[index].name} />
-                      )}
-                      <span>{selectedFiles[index].name}</span>
-                    </div>
-                  ))}
-                </div>
+  {previews.map((url, index) => {
+    const file = selectedFiles[index];
+
+    if (!file) return null;
+
+    return (
+      <div className={styles.preview} key={url}>
+        {file.type?.startsWith('video/') ? (
+          <video src={url} controls />
+        ) : (
+          <img src={url} alt={file.name} />
+        )}
+        <span>{file.name}</span>
+      </div>
+    );
+  })}
+</div>
               </div>
             )}
           </div>
