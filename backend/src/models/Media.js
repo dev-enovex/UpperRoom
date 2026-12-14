@@ -66,6 +66,11 @@ const schema = new mongoose.Schema({
     ],
     default: '',
   },
+  galleryCategory: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'GalleryCategory',
+    default: null,
+  },
   isPublished: {
     type: Boolean,
     default: false,

@@ -2,7 +2,7 @@ import SEO from '../components/SEO';
 import { useEffect, useState } from 'react';
 import { X, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './Gallery.module.css';
-
+import api from '../services/api';
 const moments = [
   ['soar-summit-01.jpg', 'A speaker sharing during a SOAR Summit session'],
   ['soar-summit-02.jpg', 'A speaker teaching from the stage'],
@@ -28,27 +28,83 @@ const moments = [
 
 export default function Gallery() {
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [uploadedMedia, setUploadedMedia] = useState([]);
 
-  const selectedMoment =
-    selectedIndex !== null ? moments[selectedIndex] : null;
+useEffect(() => {
+  async function loadGalleryMedia() {
+    try {
+      const response = await api.get('/media/published', {
+        params: {
+          section: 'gallery',
+          mediaType: 'image',
+        },
+      });
 
-  const imageUrl = selectedMoment
-    ? `/gallery/${selectedMoment[0]}`
-    : '';
+      setUploadedMedia(response.data.media || []);
+    } catch (error) {
+      console.error('Unable to load Gallery photographs:', error);
+    }
+  }
 
-  const closeViewer = () => setSelectedIndex(null);
+  loadGalleryMedia();
+}, []);
 
-  const showPrevious = () => {
-    setSelectedIndex((current) =>
-      current === 0 ? moments.length - 1 : current - 1
-    );
-  };
+  const localPhotos = moments.map(([filename, alt]) => ({
+  src: `/gallery/${filename}`,
+  alt,
+  title: alt,
+  filename,
+}));
 
-  const showNext = () => {
-    setSelectedIndex((current) =>
-      current === moments.length - 1 ? 0 : current + 1
-    );
-  };
+const uploadedPhotos = uploadedMedia.map((item) => ({
+  src: item.url,
+  alt: item.altText || item.title,
+  title: item.title,
+  filename: item.url.split('/').pop(),
+  caption: item.caption,
+  description: item.description,
+  category: item.galleryCategory,
+}));
+
+const allPhotos = [...localPhotos, ...uploadedPhotos];
+
+const galleryCollections = Object.values(
+  uploadedPhotos.reduce((groups, photo) => {
+    const category = photo.category;
+    const id = category?._id || 'uncategorized';
+
+    if (!groups[id]) {
+      groups[id] = {
+        id,
+        title: category?.title || 'More Gallery Moments',
+        description: category?.description || 'More memorable moments from UpperRoom SOAR.',
+        photos: [],
+      };
+    }
+
+    groups[id].photos.push(photo);
+    return groups;
+  }, {})
+);
+
+const selectedMoment =
+  selectedIndex !== null ? allPhotos[selectedIndex] : null;
+
+const imageUrl = selectedMoment ? selectedMoment.src : '';
+
+const closeViewer = () => setSelectedIndex(null);
+
+const showPrevious = () => {
+  setSelectedIndex((current) =>
+    current === 0 ? allPhotos.length - 1 : current - 1
+  );
+};
+
+const showNext = () => {
+  setSelectedIndex((current) =>
+    current === allPhotos.length - 1 ? 0 : current + 1
+  );
+};
 
   useEffect(() => {
     if (selectedIndex === null) return;
@@ -92,30 +148,78 @@ export default function Gallery() {
           shared purpose from last year's summit.
         </p>
 
-        <div className={styles.grid}>
-          {moments.map(([src, alt], index) => (
-            <figure className={styles.photo} key={src}>
-              <button
-                type="button"
-                className={styles.photoButton}
-                onClick={() => setSelectedIndex(index)}
-                aria-label={`View full image: ${alt}`}
-              >
-                <img
-                  src={`/gallery/${src}`}
-                  alt={alt}
-                  loading={index < 4 ? 'eager' : 'lazy'}
-                />
-                <span className={styles.zoomHint}>VIEW PHOTO</span>
-              </button>
+<section className={styles.collectionSection}>
+  <h2 className={styles.collectionTitle}>Previous Summit Moments</h2>
+  <p className={styles.collectionDescription}>
+    Highlights from our previous gatherings, worship sessions and fellowship.
+  </p>
 
-              <figcaption>
-                <span>UPPER ROOM SOAR</span>
-                <span>{String(index + 1).padStart(2, '0')}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+  <div className={styles.grid}>
+    {localPhotos.map((photo, index) => (
+      <figure className={styles.photo} key={photo.filename}>
+        <button
+          type="button"
+          className={styles.photoButton}
+          onClick={() => setSelectedIndex(index)}
+          aria-label={`View full image: ${photo.alt}`}
+        >
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            loading={index < 4 ? 'eager' : 'lazy'}
+          />
+          <span className={styles.zoomHint}>VIEW PHOTO</span>
+        </button>
+
+        <figcaption>
+          <span>UPPER ROOM SOAR</span>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+{galleryCollections.map((collection) => (
+  <section className={styles.collectionSection} key={collection.id}>
+    <h2 className={styles.collectionTitle}>{collection.title}</h2>
+
+    {collection.description && (
+      <p className={styles.collectionDescription}>
+        {collection.description}
+      </p>
+    )}
+
+    <div className={styles.grid}>
+      {collection.photos.map((photo) => {
+        const photoIndex = allPhotos.indexOf(photo);
+
+        return (
+          <figure className={styles.photo} key={`${collection.id}-${photoIndex}`}>
+            <button
+              type="button"
+              className={styles.photoButton}
+              onClick={() => setSelectedIndex(photoIndex)}
+              aria-label={`View full image: ${photo.alt}`}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+              />
+              <span className={styles.zoomHint}>VIEW PHOTO</span>
+            </button>
+
+            <figcaption>
+              <span>{collection.title}</span>
+              <span>{String(photoIndex + 1).padStart(2, '0')}</span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+))}
 
         <p className={styles.note}>
           A collection of moments from our previous gathering. More memories
@@ -139,13 +243,13 @@ export default function Gallery() {
             {/* TOP CONTROLS */}
             <div className={styles.lightboxToolbar}>
               <span className={styles.imageCounter}>
-                {String(selectedIndex + 1).padStart(2, '0')} / {moments.length}
+                {String(selectedIndex + 1).padStart(2, '0')} / {allPhotos.length}
               </span>
 
               <div className={styles.toolbarActions}>
                 <a
                   href={imageUrl}
-                  download={selectedMoment[0]}
+                  download={selectedMoment.filename}
                   className={styles.downloadButton}
                   aria-label="Download this photograph"
                   title="Download photograph"
@@ -181,7 +285,7 @@ export default function Gallery() {
               <img
                 key={imageUrl}
                 src={imageUrl}
-                alt={selectedMoment[1]}
+                alt={selectedMoment.alt}
                 className={styles.fullImage}
               />
             </div>
@@ -198,8 +302,10 @@ export default function Gallery() {
 
             {/* IMAGE DESCRIPTION */}
             <div className={styles.imageDescription}>
-              <span>{selectedMoment[1]}</span>
-              <span>UPPER ROOM SOAR SUMMIT</span>
+              <span>{selectedMoment.description || selectedMoment.caption || selectedMoment.title}</span>
+              <span>
+  {selectedMoment.category?.title || 'UPPER ROOM SOAR SUMMIT'}
+</span>
             </div>
           </div>
         </div>

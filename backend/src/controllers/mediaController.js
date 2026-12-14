@@ -1,7 +1,9 @@
-﻿import { randomUUID } from 'node:crypto';
+﻿import mongoose from 'mongoose';
+import { randomUUID } from 'node:crypto';
 import { del } from '@vercel/blob';
 import { handleUpload } from '@vercel/blob/client';
 import Media from '../models/Media.js';
+import GalleryCategory from '../models/GalleryCategory.js';
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
@@ -70,6 +72,7 @@ function validateMetadata(payload) {
     altText: cleanText(metadata.altText, 300),
     sections,
     initiativeCategory,
+    galleryCategory: cleanText(metadata.galleryCategory, 24) || null,
   };
 }
 
@@ -98,6 +101,19 @@ export async function handleMediaUpload(req, res) {
         }
 
         const metadata = validateMetadata(clientPayload);
+          if (metadata.galleryCategory) {
+          const category = await GalleryCategory.findById(
+            metadata.galleryCategory
+          );
+
+          if (!category) {
+            throw new Error('Selected gallery category was not found.');
+          }
+
+          if (!metadata.sections.includes('gallery')) {
+            throw new Error('A gallery category can only be assigned to Gallery media.');
+          }
+        }
 
         const extension = pathname.split('.').pop()?.toLowerCase();
         const mimeType = Object.entries(ALLOWED_TYPES).find(([type]) => {
@@ -184,9 +200,14 @@ export async function listPublishedMedia(req, res) {
       filter.mediaType = req.query.mediaType;
     }
 
-    const media = await Media.find(filter)
-      .sort({ sortOrder: 1, createdAt: -1 })
-      .select('-uploadedBy -pathname');
+       const media = await Media.find(filter)
+        .populate({
+          path: 'galleryCategory',
+          select: 'title description sortOrder',
+          match: { isPublished: true },
+        })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .select('-uploadedBy -pathname');
 
     return res.json({ media });
   } catch (error) {
@@ -261,6 +282,7 @@ export async function updateMedia(req, res) {
       altText,
       sections,
       initiativeCategory,
+      galleryCategory,
       isPublished,
       isFeatured,
       sortOrder,
@@ -299,6 +321,9 @@ export async function updateMedia(req, res) {
       }
 
       media.sections = [...new Set(sections)];
+      if (!media.sections.includes('gallery')) {
+        media.galleryCategory = null;
+      }
     }
 
     if (initiativeCategory !== undefined) {
@@ -312,6 +337,33 @@ export async function updateMedia(req, res) {
       }
 
       media.initiativeCategory = initiativeCategory;
+    }
+    if (galleryCategory !== undefined) {
+      if (galleryCategory === '' || galleryCategory === null) {
+        media.galleryCategory = null;
+      } else {
+        if (!mongoose.isValidObjectId(galleryCategory)) {
+          return res.status(400).json({
+            message: 'Invalid gallery category.',
+          });
+        }
+
+        const category = await GalleryCategory.findById(galleryCategory);
+
+        if (!category) {
+          return res.status(404).json({
+            message: 'Gallery category not found.',
+          });
+        }
+
+        if (!media.sections.includes('gallery')) {
+          return res.status(400).json({
+            message: 'Only Gallery media can have a gallery category.',
+          });
+        }
+
+        media.galleryCategory = category._id;
+      }
     }
 
     if (isPublished !== undefined) {
@@ -383,6 +435,61 @@ export async function deleteMedia(req, res) {
 
     return res.status(500).json({
       message: 'Unable to delete media. Please try again.',
+    });
+  }
+}
+
+export async function listGalleryCategories(req, res) {
+  try {
+    const categories = await GalleryCategory.find()
+      .sort({ sortOrder: 1, createdAt: 1 });
+
+    return res.json({ categories });
+  } catch (error) {
+    console.error('List gallery categories error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to load gallery categories.',
+    });
+  }
+}
+
+export async function createGalleryCategory(req, res) {
+  try {
+    const title = cleanText(req.body.title, 160);
+    const description = cleanText(req.body.description, 2000);
+
+    if (!title) {
+      return res.status(400).json({
+        message: 'Gallery category title is required.',
+      });
+    }
+
+    const existing = await GalleryCategory.findOne({
+      title: { $regex: `^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+    });
+
+    if (existing) {
+      return res.status(409).json({
+        message: 'A gallery category with this title already exists.',
+      });
+    }
+
+    const category = await GalleryCategory.create({
+      title,
+      description,
+      createdBy: req.user._id,
+    });
+
+    return res.status(201).json({
+      message: 'Gallery category created successfully.',
+      category,
+    });
+  } catch (error) {
+    console.error('Create gallery category error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to create gallery category.',
     });
   }
 }

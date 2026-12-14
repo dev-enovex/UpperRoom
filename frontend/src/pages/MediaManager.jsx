@@ -25,10 +25,15 @@ const emptyMedia = {
   altText: '',
   sections: ['gallery'],
   initiativeCategory: '',
+  galleryCategory: '',
 };
 
 export default function MediaManager() {
   const [media, setMedia] = useState([]);
+  const [galleryCategories, setGalleryCategories] = useState([]);
+  const [newCategoryTitle, setNewCategoryTitle] = useState('');
+  const [newCategoryDescription, setNewCategoryDescription] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -65,9 +70,64 @@ export default function MediaManager() {
     }
   }, [search, status, mediaType, section]);
 
+    const loadGalleryCategories = useCallback(async () => {
+    try {
+      const response = await api.get('/media/gallery-categories');
+      setGalleryCategories(response.data.categories || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load gallery categories.');
+    }
+  }, []);
+
+  const createGalleryCategory = async () => {
+  const title = newCategoryTitle.trim();
+  const description = newCategoryDescription.trim();
+
+  if (!title) {
+    setError('Please enter a Gallery category title.');
+    return;
+  }
+
+  setCreatingCategory(true);
+  setError('');
+
+  try {
+    const response = await api.post('/media/gallery-categories', {
+      title,
+      description,
+    });
+
+    const category = response.data.category;
+
+    await loadGalleryCategories();
+
+    setForm((current) => ({
+      ...current,
+      sections: current.sections.includes('gallery')
+        ? current.sections
+        : [...current.sections, 'gallery'],
+      galleryCategory: category._id,
+    }));
+
+    setNewCategoryTitle('');
+    setNewCategoryDescription('');
+    setMessage('Gallery category created successfully.');
+  } catch (err) {
+    setError(
+      err.response?.data?.message || 'Unable to create Gallery category.'
+    );
+  } finally {
+    setCreatingCategory(false);
+  }
+};
+
   useEffect(() => {
     loadMedia();
   }, [loadMedia]);
+
+  useEffect(() => {
+  loadGalleryCategories();
+}, [loadGalleryCategories]);
 
   useEffect(() => {
     const urls = selectedFiles.map(file => URL.createObjectURL(file));
@@ -86,14 +146,21 @@ export default function MediaManager() {
     setError('');
   }
 
-  function toggleSection(value) {
-    setForm(previous => ({
+function toggleSection(value) {
+  setForm(previous => {
+    const sections = previous.sections.includes(value)
+      ? previous.sections.filter(item => item !== value)
+      : [...previous.sections, value];
+
+    return {
       ...previous,
-      sections: previous.sections.includes(value)
-        ? previous.sections.filter(item => item !== value)
-        : [...previous.sections, value],
-    }));
-  }
+      sections,
+      galleryCategory: sections.includes('gallery')
+        ? previous.galleryCategory
+        : '',
+    };
+  });
+}
 
   function resetEditor() {
     setEditing(null);
@@ -181,6 +248,7 @@ export default function MediaManager() {
       altText: item.altText || '',
       sections: item.sections || [],
       initiativeCategory: item.initiativeCategory || '',
+      galleryCategory: item.galleryCategory?._id || item.galleryCategory || '',
     });
     setSelectedFiles([]);
     setMessage('');
@@ -360,6 +428,60 @@ export default function MediaManager() {
                 </select>
               </label>
             )}
+
+            {form.sections.includes('gallery') && (
+  <div className={styles.fullWidth}>
+    <label>
+      Gallery collection
+      <select
+        value={form.galleryCategory}
+        onChange={e => updateForm('galleryCategory', e.target.value)}
+      >
+        <option value="">Select a collection (optional)</option>
+        {galleryCategories.map(category => (
+          <option key={category._id} value={category._id}>
+            {category.title}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <div className={styles.categoryCreator}>
+      <h4>Create a new Gallery collection</h4>
+
+      <label>
+        Collection title
+        <input
+          type="text"
+          value={newCategoryTitle}
+          onChange={e => setNewCategoryTitle(e.target.value)}
+          placeholder="e.g. UpperRoomSummit2026"
+          maxLength={160}
+        />
+      </label>
+
+      <label>
+        Collection description
+        <textarea
+          value={newCategoryDescription}
+          onChange={e => setNewCategoryDescription(e.target.value)}
+          placeholder="Describe this collection..."
+          maxLength={2000}
+          rows={3}
+        />
+      </label>
+
+      <button
+        type="button"
+        className={styles.secondaryButton}
+        onClick={createGalleryCategory}
+        disabled={creatingCategory}
+      >
+        {creatingCategory ? 'Creating...' : 'Create Gallery Collection'}
+      </button>
+    </div>
+  </div>
+)}
 
             {!editing && (
               <div className={styles.fullWidth}>

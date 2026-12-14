@@ -63,6 +63,28 @@
   line-height: 1.8;
 }
 
+/* GALLERY COLLECTIONS */
+
+.collectionSection {
+  margin-top: 48px;
+}
+
+.collectionTitle {
+  margin: 0 0 10px;
+  color: #10182d;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.collectionDescription {
+  max-width: 750px;
+  margin: 0 0 22px;
+  color: #737b8c;
+  font-size: 14px;
+  line-height: 1.8;
+}
 /* MASONRY GALLERY */
 
 .grid {

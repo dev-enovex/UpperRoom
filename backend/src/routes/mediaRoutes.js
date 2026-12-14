@@ -6,6 +6,8 @@ import {
   listAdminMedia,
   updateMedia,
   deleteMedia,
+  listGalleryCategories,
+  createGalleryCategory,
 } from '../controllers/mediaController.js';
 
 import {
@@ -33,6 +35,10 @@ router.get('/published', listPublishedMedia);
 
 // Administrator media library
 router.get('/admin', protect, adminOnly, listAdminMedia);
+
+// Gallery category management
+router.get('/gallery-categories', protect, adminOnly, listGalleryCategories);
+router.post('/gallery-categories', protect, adminOnly, createGalleryCategory);
 
 // Update and delete media
 router.patch('/:id', protect, adminOnly, updateMedia);
