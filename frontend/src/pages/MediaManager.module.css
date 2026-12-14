@@ -285,9 +285,10 @@
 }
 
 .success {
-  color: #a7f3d0;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #ffffff;
+  background: #14532d;
+  border: 1px solid #22c55e;
+  font-weight: 600;
 }
 
 .error {
