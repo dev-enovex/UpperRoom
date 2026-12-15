@@ -67,6 +67,7 @@ function validateMetadata(payload) {
 
   return {
     title,
+    size: Number(metadata.size) || 0,
     caption: cleanText(metadata.caption, 300),
     description: cleanText(metadata.description, 2000),
     altText: cleanText(metadata.altText, 300),
@@ -160,7 +161,7 @@ export async function handleMediaUpload(req, res) {
             pathname: blob.pathname,
             mediaType: tokenData.mediaType,
             mimeType: blob.contentType || tokenData.mimeType,
-            size: blob.size,
+            size: metadata.size,
             uploadedBy: tokenData.uploadedBy,
           },
           {

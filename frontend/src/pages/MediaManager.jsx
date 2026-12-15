@@ -218,7 +218,10 @@ function toggleSection(value) {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          clientPayload: JSON.stringify(form),
+          clientPayload: JSON.stringify({
+            ...form,
+            size: file.size,
+          }),
           multipart: file.size > 5 * 1024 * 1024,
           onUploadProgress: ({ percentage }) => {
             setMessage(
