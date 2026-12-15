@@ -139,6 +139,7 @@ export async function handleMediaUpload(req, res) {
           allowedContentTypes: [mimeType],
           maximumSizeInBytes: MAX_FILE_SIZE,
           addRandomSuffix: true,
+          callbackUrl: 'https://upper-room-5ehe.vercel.app/api/media/upload',
           tokenPayload: JSON.stringify({
             ...metadata,
             uploadedBy: String(req.user._id),
