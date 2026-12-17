@@ -114,6 +114,19 @@ setForm(v => ({ ...v, phone: '', goals: '' }));}
 </button>
 </article>)}</div>
   </section>
+<section className={styles.testimonyInvite}>
+  <span className={styles.kicker}>YOUR GROWTH IS WORTH SHARING</span>
+  <h2>Has SOAR Academy made a difference in your journey?</h2>
+  <p>
+    Whether you have gained a new skill, discovered new opportunities
+    or grown in confidence, we would love to hear your story.
+    Your experience could encourage someone else to take their next step.
+  </p>
+  <Link to="/testimonies#share-testimony" className={styles.testimonyLink}>
+    Share your Academy testimony <ArrowRight size={16} />
+  </Link>
+</section>
+
   <section className={styles.bottom}><CheckCircle2/><div><h2>Not sure where to begin?</h2><p>Tell us about your interests and current experience. The Academy team can guide you towards a suitable learning pathway.</p></div><a href="mailto:upperroomsoarsummit@gmail.com">Contact the Academy</a></section>
   {selected&&<div className={styles.overlay} role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><form className={styles.modal} onSubmit={enroll}><button type="button" className={styles.close} onClick={()=>setSelected(null)} aria-label="Close">×</button><span className={styles.kicker}>SOAR ACADEMY ENROLMENT</span><h2>{selected.title}</h2><p>{selected.desc}</p>{!user&&<div className={styles.signin}>Please <Link to="/account">sign in or create an account</Link> before submitting your enrolment.</div>}<label>Full name<input required value={form.fullName} onChange={e=>setForm({...form,fullName:e.target.value})}/></label><label>Phone / WhatsApp<input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="e.g. 080..."/></label><label>Current experience<select value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>What would you like to achieve?<textarea value={form.goals} onChange={e=>setForm({...form,goals:e.target.value})} placeholder="Tell us briefly about your learning goals"/></label>{message&&<p className={styles.feedback}>{message}</p>}<button className={styles.submit} disabled={busy||!user}>{busy?'Submitting…':'Submit enrolment interest'}</button></form></div>}
   {message&&!selected&&<div className={styles.toast}>{message}</div>}

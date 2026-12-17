@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, HeartHandshake, GraduationCap, Users, Globe2 } from 'lucide-react';
+import api from '../services/api';import { ArrowUpRight, BookOpen, HeartHandshake, GraduationCap, Users, Globe2 } from 'lucide-react';
 import styles from './Home.module.css';
 
 const pillars = [
@@ -11,6 +12,23 @@ const pillars = [
   ['Intercession & God’s Life', 'Standing for our systems and nations while embodying God’s love and wisdom.']
 ];
 export default function Home() {
+  const [featuredTestimonies, setFeaturedTestimonies] = useState([]);
+
+  useEffect(() => {
+    async function loadFeaturedTestimonies() {
+      try {
+        const response = await api.get('/testimonies/published?featured=true');
+        setFeaturedTestimonies(
+          (response.data.testimonies || []).slice(0, 3)
+        );
+      } catch (error) {
+        console.error('Unable to load featured testimonies:', error);
+      }
+    }
+
+    loadFeaturedTestimonies();
+  }, []);
+
   return <div>
     <section className={styles.hero}>
       <div className={styles.heroInner}>
@@ -52,6 +70,50 @@ export default function Home() {
       </div>
       <Link to="/initiatives" className={styles.textLink}>See all our initiatives <ArrowUpRight size={16}/></Link>
     </section>
+
+    {featuredTestimonies.length > 0 && (
+      <section className={styles.featuredStories}>
+        <div className={styles.featuredHead}>
+          <span className={styles.kicker}>LIVES TRANSFORMED</span>
+          <h2>Stories of <em>Transformation.</em></h2>
+          <p>
+            Every testimony tells a story of God's faithfulness.
+            Discover how lives are being shaped through SOAR Academy,
+            mentorship and our gatherings.
+          </p>
+        </div>
+
+        <div className={styles.testimonyGrid}>
+          {featuredTestimonies.map((item) => (
+            <article className={styles.testimonyCard} key={item._id}>
+              <span className={styles.testimonyQuote}>“</span>
+              <p>{item.testimony}</p>
+              <div className={styles.testimonyAuthor}>
+                <strong>{item.fullName}</strong>
+                <span>
+                  {item.category === 'academy'
+                    ? 'SOAR Academy'
+                    : item.category === 'mentorship'
+                    ? 'Mentorship'
+                    : item.category === 'events'
+                    ? 'Events & Summits'
+                    : 'UpperRoom SOAR'}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className={styles.featuredLinks}>
+          <Link to="/testimonies" className={styles.textLink}>
+            Read all testimonies <ArrowUpRight size={16} />
+          </Link>
+          <Link to="/testimonies#share-testimony" className={styles.textLink}>
+            Share your testimony <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      </section>
+    )}
 
     <section className={styles.callout}>
       <Globe2 size={30}/><span className={styles.kicker}>THERE IS A PLACE FOR YOU AT UPPER ROOM</span>

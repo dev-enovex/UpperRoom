@@ -12,6 +12,7 @@ import Connect from './pages/Connect';
 import Partner from './pages/Partner';
 import Events from './pages/Events';
 import Gallery from './pages/Gallery';
+import Testimonies from './pages/Testimonies';
 import Library from './pages/Library';
 import Academy from './pages/Academy';
 import AcademyLearning from './pages/AcademyLearning';
@@ -63,6 +64,7 @@ export default function App() {
     <Route path="/partner" element={<Partner />} />
     <Route path="/events" element={<Events />} />
     <Route path="/gallery" element={<Gallery />} />
+    <Route path="/testimonies" element={<Testimonies />} />
     <Route path="/library" element={<Library />} />
     <Route path="/academy" element={<Academy />} />
     <Route path="/academy/learning" element={<Guard role="attendee"><AcademyLearning /></Guard>} />

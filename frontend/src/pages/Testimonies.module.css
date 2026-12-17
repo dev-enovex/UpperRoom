@@ -1,0 +1,356 @@
+
+.page {
+  background: #080d1b;
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+.hero {
+  padding: 110px 24px 100px;
+  text-align: center;
+  background: linear-gradient(135deg, #101a32, #080d1b);
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #d4af37;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  max-width: 900px;
+  margin: 0 auto 22px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 1.05;
+  font-weight: 600;
+}
+
+.hero h1 span {
+  color: #d4af37;
+}
+
+.hero > p {
+  max-width: 680px;
+  margin: 0 auto;
+  color: #cbd5e1;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.stories {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 90px 24px;
+}
+
+.sectionHeading,
+.formHeading {
+  max-width: 700px;
+  margin: 0 auto 42px;
+  text-align: center;
+}
+
+.sectionHeading h2,
+.formHeading h2,
+.invitation h2 {
+  margin: 0 0 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 5vw, 46px);
+  color: #ffffff;
+}
+
+.sectionHeading p,
+.formHeading p {
+  color: #aeb8c9;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 38px;
+}
+
+.filters button {
+  padding: 10px 17px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 30px;
+  background: transparent;
+  color: #e5e7eb;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filters button:hover,
+.filters .activeFilter {
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #101827;
+}
+
+.testimonyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.testimonyCard {
+  padding: 30px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  background: #101a2e;
+}
+
+.quoteMark {
+  display: block;
+  height: 45px;
+  color: #d4af37;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 64px;
+  line-height: 1;
+}
+
+.testimonyText {
+  margin: 12px 0 28px;
+  color: #e2e8f0;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.author strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.author span {
+  color: #d4af37;
+  font-size: 12px;
+}
+
+.empty,
+.notice {
+  padding: 45px 20px;
+  text-align: center;
+  color: #aeb8c9;
+}
+
+.empty {
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+}
+
+.empty h3 {
+  color: #d4af37;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+}
+
+.invitation {
+  padding: 85px 24px;
+  text-align: center;
+  background: #111c34;
+}
+
+.invitation h2 {
+  max-width: 760px;
+  margin: 0 auto 18px;
+}
+
+.invitation > p {
+  max-width: 650px;
+  margin: 0 auto 28px;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.invitationLink {
+  display: inline-block;
+  padding: 14px 25px;
+  border-radius: 6px;
+  background: #d4af37;
+  color: #101827;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.invitationLink:hover {
+  background: #edcf70;
+}
+
+.formSection {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 90px 24px;
+}
+
+.form {
+  padding: 32px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  background: #101a2e;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.field label {
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #35425b;
+  border-radius: 6px;
+  outline: none;
+  background: #080d1b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #d4af37;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.field small {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 25px 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.consent input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: #d4af37;
+}
+
+.success,
+.error {
+  padding: 13px 15px;
+  margin: 18px 0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.success {
+  color: #ffffff;
+  background: #14532d;
+  border: 1px solid #22c55e;
+}
+
+.error {
+  color: #fecaca;
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+}
+
+.submitButton {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 6px;
+  background: #d4af37;
+  color: #101827;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submitButton:hover {
+  background: #edcf70;
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.privacy {
+  margin: 16px 0 0;
+  color: #9ca3af;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    padding: 75px 20px;
+  }
+
+  .stories {
+    padding: 65px 18px;
+  }
+
+  .testimonyGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formSection {
+    padding: 65px 16px;
+  }
+
+  .form {
+    padding: 22px 17px;
+  }
+
+  .invitation {
+    padding: 65px 20px;
+  }
+}
+
+.consent input:focus-visible,
+.filters button:focus-visible,
+.invitationLink:focus-visible,
+.submitButton:focus-visible {
+  outline: 2px solid #edcf70;
+  outline-offset: 3px;
+}

@@ -5,11 +5,13 @@ import api from '../services/api';
 import styles from './Admin.module.css';
 import AcademyAssessments from './AcademyAssessments';
 import MediaManager from './MediaManager';
+import TestimonyManager from './TestimonyManager';
 
 const navigation = [
   { key: 'overview', label: 'Overview', icon: '▦' },
   { key: 'events', label: 'Events', icon: '◷' },
   { key: 'media', label: 'Media Manager', icon: '▧' },
+  { key: 'testimonies', label: 'Testimony Manager', icon: '✦' },
   { key: 'library', label: 'Book Library', icon: '▤' },
   { key: 'courses', label: 'Academy Courses', icon: '◇' },
   { key: 'academy', label: 'Enrolments', icon: '♙' },
@@ -1308,6 +1310,7 @@ async function submitCourse(event) {
               {tab === 'users' && <UserManagement />}
 		 {tab === 'assessments' && <AcademyAssessments />}
 		{tab === 'media' && <MediaManager />}
+		{tab === 'testimonies' && <TestimonyManager />}
 
         </div>
       </main>

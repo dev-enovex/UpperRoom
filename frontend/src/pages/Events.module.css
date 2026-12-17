@@ -215,3 +215,60 @@
     padding: 22px;
   }
 }
+
+.testimonyInvite {
+  margin: 55px auto 0;
+  padding: 42px 35px;
+  max-width: 900px;
+  text-align: center;
+  background: #10182d;
+  border: 1px solid #b58b2a;
+}
+
+.testimonyInvite h2 {
+  max-width: 680px;
+  margin: 14px auto;
+  color: #ffffff;
+  font: 600 32px 'Cormorant Garamond', serif;
+}
+
+.testimonyInvite p {
+  max-width: 680px;
+  margin: 0 auto 24px;
+  color: #c8ccd5;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.testimonyLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 18px;
+  background: #d7b85f;
+  color: #10182d;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.testimonyLink:hover {
+  background: #edcf70;
+}
+
+.testimonyLink:focus-visible {
+  outline: 2px solid #edcf70;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .testimonyInvite {
+    margin: 35px auto 0;
+    padding: 32px 20px;
+  }
+
+  .testimonyInvite h2 {
+    font-size: 27px;
+  }
+}

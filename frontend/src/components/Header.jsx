@@ -23,6 +23,7 @@ export default function Header() {
         <NavLink to="/academy" onClick={closeMenu}>SOAR Academy</NavLink>
         <NavLink to="/events" onClick={closeMenu}>Events</NavLink>
         <NavLink to="/gallery" onClick={closeMenu}>Gallery</NavLink>
+	<NavLink to="/testimonies" onClick={closeMenu}>Testimonies</NavLink>
         <NavLink to="/library" onClick={closeMenu}>Library</NavLink>
         <NavLink to="/connect" onClick={closeMenu}>Get connected</NavLink>
         <NavLink to="/partner" onClick={closeMenu}>Partner</NavLink>

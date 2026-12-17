@@ -26,6 +26,19 @@ export default function Events(){const [events,setEvents]=useState(samples);cons
   )}
 </div>
 <div className={styles.body}><span className={styles.status}>{e.status==='published'?'REGISTRATION / INFORMATION':'COMING SOON'}</span><h2>{e.title}</h2><p>{e.description||e.subtitle}</p><div className={styles.meta}><span><CalendarDays size={15}/>{e.dateLabel||e.date||'Date to be announced'}</span><span><MapPin size={15}/>{e.venue||'Nigeria'}</span></div><Link to={`/events/${e._id}`} className={styles.link}>Explore event <ArrowUpRight size={16}/></Link></div></article>)}</div>
+
+<div className={styles.testimonyInvite}>
+  <span className={styles.kicker}>YOUR STORY MATTERS</span>
+  <h2>Did a SOAR gathering make an impact on your life?</h2>
+  <p>
+    Share your experience from a summit, event or fellowship gathering.
+    Your testimony could inspire and encourage someone else.
+  </p>
+  <Link to="/testimonies#share-testimony" className={styles.testimonyLink}>
+    Share your event testimony <ArrowUpRight size={16} />
+  </Link>
+</div>
+
 </section>
   </>
   );

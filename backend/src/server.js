@@ -17,6 +17,7 @@ import academyRoutes from './routes/academyRoutes.js';
 import aiTutorRoutes from './routes/aiTutorRoutes.js';
 import academyCommunicationRoutes from './routes/academyCommunicationRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
+import testimonyRoutes from './routes/testimonyRoutes.js';
 import {
   paystackWebhook,
   flutterwaveWebhook
@@ -117,6 +118,7 @@ app.use('/api/academy/communication', academyCommunicationRoutes);
 app.use('/api/academy/ai', aiTutorRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/media', mediaRoutes);
+app.use('/api/testimonies', testimonyRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/tickets', ticketRoutes);
 

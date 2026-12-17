@@ -43,3 +43,109 @@
 .hero:after{background:linear-gradient(0deg,rgba(8,15,29,.16),transparent 55%)}
 .heroLogo{display:none}
 @media(max-width:650px){.hero{min-height:540px;background-position:48% center}.heroInner{padding:72px 20px}.hero h1{font-size:clamp(39px,11vw,54px)}.lead{font-size:14px}}
+
+.featuredStories {
+  max-width: 1160px;
+  margin: auto;
+  padding: 85px 24px;
+}
+
+.featuredHead {
+  max-width: 700px;
+  margin: 0 auto 42px;
+  text-align: center;
+}
+
+.featuredHead h2 {
+  font: 600 clamp(32px, 4vw, 47px)/1.2 'Cormorant Garamond', serif;
+  color: #17213b;
+  margin: 18px 0;
+}
+
+.featuredHead h2 em {
+  color: #ad8731;
+  font-weight: 500;
+}
+
+.featuredHead p {
+  color: #687083;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.testimonyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.testimonyCard {
+  padding: 28px;
+  background: #f7f6f2;
+  border: 1px solid #e9e4d8;
+  display: flex;
+  flex-direction: column;
+}
+
+.testimonyQuote {
+  color: #ad8731;
+  font: 600 48px 'Cormorant Garamond', serif;
+  line-height: 1;
+}
+
+.testimonyCard > p {
+  color: #4b5568;
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  flex: 1;
+}
+
+.testimonyAuthor {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid #e9e4d8;
+  padding-top: 17px;
+  margin-top: 15px;
+}
+
+.testimonyAuthor strong {
+  color: #17213b;
+  font-size: 13px;
+}
+
+.testimonyAuthor span {
+  color: #ad8731;
+  font-size: 11px;
+}
+
+.featuredLinks {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+@media (max-width: 800px) {
+  .testimonyGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .featuredStories {
+    padding: 65px 22px;
+  }
+
+  .testimonyGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .featuredLinks {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}
