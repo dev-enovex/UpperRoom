@@ -10,7 +10,8 @@ import TestimonyManager from './TestimonyManager';
 const navigation = [
   { key: 'overview', label: 'Overview', icon: '▦' },
   { key: 'events', label: 'Events', icon: '◷' },
-  { key: 'media', label: 'Media Manager', icon: '▧' },
+  { key: 'media-upload', label: 'Media Upload', icon: '↑' },
+  { key: 'uploaded-media', label: 'Uploaded Media', icon: '▧' },
   { key: 'testimonies', label: 'Testimony Manager', icon: '✦' },
   { key: 'library', label: 'Book Library', icon: '▤' },
   { key: 'courses', label: 'Academy Courses', icon: '◇' },
@@ -1308,8 +1309,9 @@ async function submitCourse(event) {
           )}
 	 {/* REGISTERED USERS MANAGEMENT */}
               {tab === 'users' && <UserManagement />}
-		 {tab === 'assessments' && <AcademyAssessments />}
-		{tab === 'media' && <MediaManager />}
+		{tab === 'assessments' && <AcademyAssessments />}
+		{tab === 'media-upload' && <MediaManager view="upload" />}
+    {tab === 'uploaded-media' && <MediaManager view="library" />}
 		{tab === 'testimonies' && <TestimonyManager />}
 
         </div>

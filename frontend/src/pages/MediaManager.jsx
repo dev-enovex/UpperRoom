@@ -28,7 +28,7 @@ const emptyMedia = {
   galleryCategory: '',
 };
 
-export default function MediaManager() {
+export default function MediaManager({ view = 'upload' }) {
   const [media, setMedia] = useState([]);
   const [galleryCategories, setGalleryCategories] = useState([]);
   const [newCategoryTitle, setNewCategoryTitle] = useState('');
@@ -163,12 +163,12 @@ function toggleSection(value) {
 }
 
   function resetEditor() {
-    setEditing(null);
-    setForm(emptyMedia);
-    setSelectedFiles([]);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  }
-
+  setEditing(null);
+  setForm(emptyMedia);
+  setSelectedFiles([]);
+  setShowEditor(false);
+  if (fileInputRef.current) fileInputRef.current.value = '';
+}
   async function handleUpload(event) {
     event.preventDefault();
     setMessage('');
@@ -337,9 +337,14 @@ function toggleSection(value) {
       <div className={styles.header}>
         <div>
           <span className={styles.eyebrow}>WEBSITE CONTENT</span>
-          <h2>Media Manager</h2>
-          <p>Manage photos and videos used across the UpperRoom SOAR website.</p>
+          <h2>{view === 'upload' ? 'Media Upload' : 'Uploaded Media'}</h2>
+<p>
+  {view === 'upload'
+    ? 'Upload new photos and videos for the UpperRoom SOAR website.'
+    : 'Manage existing photos and videos across the website.'}
+</p>
         </div>
+        {view === 'upload' && (
         <button
           type="button"
           className={styles.primaryButton}
@@ -350,6 +355,7 @@ function toggleSection(value) {
         >
           + Add Media
         </button>
+        )}
       </div>
 
       {message && <div className={styles.success}>{message}</div>}
@@ -558,6 +564,7 @@ function toggleSection(value) {
         </section>
       )}
 
+    {view === 'library' && (
       <section className={styles.library}>
         <div className={styles.libraryHeader}>
           <div>
@@ -657,7 +664,8 @@ function toggleSection(value) {
             ))}
           </div>
         )}
-      </section>
+       </section>
+      )}
     </div>
   );
 }
