@@ -1,4 +1,4 @@
-import UserManagement from './UserManagement';
+﻿import UserManagement from './UserManagement';
 import { useEffect, useState } from 'react';
 import { libraryCategories } from '../data/libraryCategories';
 import api from '../services/api';
@@ -8,16 +8,16 @@ import MediaManager from './MediaManager';
 import TestimonyManager from './TestimonyManager';
 
 const navigation = [
-  { key: 'overview', label: 'Overview', icon: '▦' },
-  { key: 'events', label: 'Events', icon: '◷' },
-  { key: 'media-upload', label: 'Media Upload', icon: '↑' },
-  { key: 'uploaded-media', label: 'Uploaded Media', icon: '▧' },
-  { key: 'testimonies', label: 'Testimony Manager', icon: '✦' },
-  { key: 'library', label: 'Book Library', icon: '▤' },
-  { key: 'courses', label: 'Academy Courses', icon: '◇' },
-  { key: 'academy', label: 'Enrolments', icon: '♙' },
+  { key: 'overview', label: 'Overview', icon: 'â–¦' },
+  { key: 'events', label: 'Events', icon: 'â—·' },
+  { key: 'media-upload', label: 'Media Upload', icon: 'â†‘' },
+  { key: 'uploaded-media', label: 'Uploaded Media', icon: 'â–§' },
+  { key: 'testimonies', label: 'Testimony Manager', icon: 'âœ¦' },
+  { key: 'library', label: 'Book Library', icon: 'â–¤' },
+  { key: 'courses', label: 'Academy Courses', icon: 'â—‡' },
+  { key: 'academy', label: 'Enrolments', icon: 'â™™' },
   { key: 'users', label: 'Users', icon: 'U' },
-  { key: 'assessments', label: 'Assessments', icon: '✎' },
+  { key: 'assessments', label: 'Assessments', icon: 'âœŽ' },
 ];
 
 const emptyEvent = {
@@ -246,18 +246,43 @@ useEffect(() => {
     event.preventDefault();
     setAcademyMessage('');
 
-    const payload = new FormData();
-
-    Object.entries(bookForm).forEach(([key, value]) => {
-      payload.append(key, value);
-    });
-
-    if (bookFile) {
-      payload.append('bookFile', bookFile);
+    if (bookFile && bookFile.size > 60 * 1024 * 1024) {
+      setAcademyMessage('PDF is too large. The maximum upload size is 60 MB.');
+      return;
     }
 
     try {
-      await api.post('/library/books', payload);
+      if (bookFile) {
+        const { data: uploadDetails } = await api.post(
+          '/library/books/upload-url',
+          {
+            fileName: bookFile.name,
+            fileSize: bookFile.size,
+            contentType: bookFile.type || 'application/pdf'
+          }
+        );
+
+        const uploadResponse = await fetch(uploadDetails.uploadUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/pdf'
+          },
+          body: bookFile
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error('The PDF could not be uploaded to Tigris. Please try again.');
+        }
+
+        await api.post('/library/books/complete-upload', {
+          ...bookForm,
+          storageKey: uploadDetails.storageKey,
+          fileSize: bookFile.size,
+          originalFileName: bookFile.name
+        });
+      } else {
+        await api.post('/library/books', bookForm);
+      }
 
       setAcademyMessage('Book uploaded and added to the public library.');
       setBookForm(emptyBook);
@@ -267,7 +292,9 @@ useEffect(() => {
       await loadBooks();
     } catch (error) {
       setAcademyMessage(
-        error.response?.data?.message || 'Unable to upload the book.'
+        error.response?.data?.message ||
+        error.message ||
+        'Unable to upload the book.'
       );
     }
   }
@@ -481,7 +508,7 @@ async function submitCourse(event) {
 
         <div className={styles.sidebarBottom}>
           <div className={styles.sidebarNote}>
-            <span className={styles.noteIcon}>📚</span>
+            <span className={styles.noteIcon}>ðŸ“š</span>
             <strong>Kingdom impact starts here.</strong>
             <p>Manage the UpperRoom SOAR digital experience.</p>
           </div>
@@ -511,7 +538,7 @@ async function submitCourse(event) {
           {message && (
             <div className={styles.notice}>
               <span>{message}</span>
-              <button type="button" onClick={() => setMessage('')}>×</button>
+              <button type="button" onClick={() => setMessage('')}>Ã—</button>
             </div>
           )}
 
@@ -526,43 +553,43 @@ async function submitCourse(event) {
                     UpperRoom SOAR website.
                   </p>
                 </div>
-                <div className={styles.welcomeDecoration}>🧑‍🏫</div>
+                <div className={styles.welcomeDecoration}>ðŸ§‘â€ðŸ«</div>
               </div>
 
               <div className={styles.statsGrid}>
                 <article className={styles.statCard}>
                   <div className={styles.statTop}>
                     <span>Total Events</span>
-                    <span className={styles.statIcon}>◷</span>
+                    <span className={styles.statIcon}>â—·</span>
                   </div>
-                  <strong>{loading ? '—' : events.length}</strong>
+                  <strong>{loading ? 'â€”' : events.length}</strong>
                   <small>{publishedEvents} published events</small>
                 </article>
 
                 <article className={styles.statCard}>
                   <div className={styles.statTop}>
                     <span>Library Resources</span>
-                    <span className={styles.statIcon}>▤</span>
+                    <span className={styles.statIcon}>â–¤</span>
                   </div>
-                  <strong>{loading ? '—' : books.length}</strong>
+                  <strong>{loading ? 'â€”' : books.length}</strong>
                   <small>Books available in your library</small>
                 </article>
 
                 <article className={styles.statCard}>
                   <div className={styles.statTop}>
                     <span>Academy Courses</span>
-                    <span className={styles.statIcon}>◇</span>
+                    <span className={styles.statIcon}>â—‡</span>
                   </div>
-                  <strong>{loading ? '—' : courses.length}</strong>
+                  <strong>{loading ? 'â€”' : courses.length}</strong>
                   <small>Published learning programmes</small>
                 </article>
 
                 <article className={styles.statCard}>
                   <div className={styles.statTop}>
                     <span>Enrolment Enquiries</span>
-                    <span className={styles.statIcon}>♙</span>
+                    <span className={styles.statIcon}>â™™</span>
                   </div>
-                  <strong>{loading ? '—' : enrollments.length}</strong>
+                  <strong>{loading ? 'â€”' : enrollments.length}</strong>
                   <small>{newEnrolments} awaiting follow-up</small>
                 </article>
               </div>
@@ -578,31 +605,31 @@ async function submitCourse(event) {
 
                   <div className={styles.quickActions}>
                     <button type="button" onClick={() => openTab('events')}>
-                      <span>◷</span>
+                      <span>â—·</span>
                       <strong>Create an event</strong>
                       <small>Add a new event to the website</small>
-                      <b>→</b>
+                      <b>â†’</b>
                     </button>
 
                     <button type="button" onClick={() => openTab('library')}>
-                      <span>▤</span>
+                      <span>â–¤</span>
                       <strong>Upload a book</strong>
                       <small>Add a resource to the library</small>
-                      <b>→</b>
+                      <b>â†’</b>
                     </button>
 
                     <button type="button" onClick={() => openTab('courses')}>
-                      <span>◇</span>
+                      <span>â—‡</span>
                       <strong>Publish a course</strong>
                       <small>Create an Academy programme</small>
-                      <b>→</b>
+                      <b>â†’</b>
                     </button>
 
                     <button type="button" onClick={() => openTab('academy')}>
-                      <span>♙</span>
+                      <span>â™™</span>
                       <strong>Review enrolments</strong>
                       <small>Follow up with interested learners</small>
-                      <b>→</b>
+                      <b>â†’</b>
                     </button>
                   </div>
                 </section>
@@ -618,7 +645,7 @@ async function submitCourse(event) {
                       className={styles.textButton}
                       onClick={() => openTab('events')}
                     >
-                      View all →
+                      View all â†’
                     </button>
                   </div>
 
@@ -627,12 +654,12 @@ async function submitCourse(event) {
                       {events.slice(0, 5).map((event) => (
                         <article key={event._id} className={styles.recentItem}>
                           <div className={styles.recentDate}>
-                            {event.date ? new Date(event.date).getDate() : '—'}
+                            {event.date ? new Date(event.date).getDate() : 'â€”'}
                           </div>
                           <div>
                             <strong>{event.title}</strong>
                             <span>
-                              {formatDate(event.date)} · {event.venue || 'Venue TBA'}
+                              {formatDate(event.date)} Â· {event.venue || 'Venue TBA'}
                             </span>
                           </div>
                           <span className={`${styles.status} ${
@@ -647,7 +674,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>◷</span>
+                      <span>â—·</span>
                       <p>No events have been created yet.</p>
                       <button type="button" onClick={() => openTab('events')}>
                         Create your first event
@@ -670,7 +697,7 @@ async function submitCourse(event) {
               <div className={styles.managementGrid}>
                 <form onSubmit={submitEvent} className={styles.formPanel}>
                   <div className={styles.formHeading}>
-                    <span className={styles.formHeadingIcon}>＋</span>
+                    <span className={styles.formHeadingIcon}>ï¼‹</span>
                     <div>
                       <h3>Create an event</h3>
                       <p>Enter the details of your new event.</p>
@@ -789,7 +816,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadEvents}
                     >
-                      ↻ Refresh
+                      â†» Refresh
                     </button>
                   </div>
 
@@ -801,7 +828,7 @@ async function submitCourse(event) {
       <strong>{event.title}</strong>
 
       <span>
-        {formatDate(event.date)} · {event.venue || 'Venue TBA'}
+        {formatDate(event.date)} Â· {event.venue || 'Venue TBA'}
       </span>
 
       <div className={styles.eventActions}>
@@ -849,7 +876,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>◷</span>
+                      <span>â—·</span>
                       <p>No events created yet.</p>
                     </div>
                   )}
@@ -869,7 +896,7 @@ async function submitCourse(event) {
               <div className={styles.managementGrid}>
                 <form onSubmit={submitBook} className={styles.formPanel}>
                   <div className={styles.formHeading}>
-                    <span className={styles.formHeadingIcon}>＋</span>
+                    <span className={styles.formHeadingIcon}>ï¼‹</span>
                     <div>
                       <h3>Upload a library book</h3>
                       <p>Add a new resource to the public library.</p>
@@ -983,7 +1010,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadBooks}
                     >
-                      ↻ Refresh
+                      â†» Refresh
                     </button>
                   </div>
 
@@ -994,7 +1021,7 @@ async function submitCourse(event) {
                           <div className={styles.recordMain}>
                             <strong>{book.title}</strong>
                             <span>{book.author || 'Author not specified'}</span>
-                            <small>{book.category} · {book.subcategory}</small>
+                            <small>{book.category} Â· {book.subcategory}</small>
                           </div>
                           <button
                             type="button"
@@ -1008,7 +1035,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>▤</span>
+                      <span>â–¤</span>
                       <p>No books have been added yet.</p>
                     </div>
                   )}
@@ -1028,7 +1055,7 @@ async function submitCourse(event) {
               <div className={styles.managementGrid}>
                 <form onSubmit={submitCourse} className={styles.formPanel}>
                   <div className={styles.formHeading}>
-                    <span className={styles.formHeadingIcon}>＋</span>
+                    <span className={styles.formHeadingIcon}>ï¼‹</span>
                     <div>
                       <h3>{editingCourseId ? 'Edit course' : 'Publish a course'}</h3>
 <p>
@@ -1119,7 +1146,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadCourses}
                     >
-                      ↻ Refresh
+                      â†» Refresh
                     </button>
                   </div>
 
@@ -1131,7 +1158,7 @@ async function submitCourse(event) {
       <strong>{course.title}</strong>
 
       <span>
-        {course.level} · {course.lessons?.length || 0} lessons
+        {course.level} Â· {course.lessons?.length || 0} lessons
       </span>
 
       <small>{course.duration || 'Duration TBA'}</small>
@@ -1216,7 +1243,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>◇</span>
+                      <span>â—‡</span>
                       <p>No courses published yet.</p>
                     </div>
                   )}
@@ -1245,7 +1272,7 @@ async function submitCourse(event) {
                     className={styles.refreshButton}
                     onClick={loadEnrollments}
                   >
-                    ↻ Refresh
+                    â†» Refresh
                   </button>
                 </div>
 
@@ -1300,7 +1327,7 @@ async function submitCourse(event) {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <span>♙</span>
+                    <span>â™™</span>
                     <p>No Academy enrolment enquiries yet.</p>
                   </div>
                 )}

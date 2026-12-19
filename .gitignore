@@ -10,3 +10,5 @@ dist/
 
 # Temporary backup copies
 *.backup.*
+
+*.backup
