@@ -4,6 +4,7 @@ import Book from '../models/Book.js';
 import {
   verifyLibraryUpload,
   createLibraryDownloadUrl,
+  createLibraryPreviewUrl,
   deleteLibraryObject
 } from '../services/tigrisLibraryService.js';
 
@@ -168,6 +169,48 @@ export async function downloadBook(req, res) {
       ).replace(/[\\/\r\n]/g, '_');
 
       return res.download(book.filePath, filename);
+    } catch {
+      return res.status(404).json({
+        message: 'The book file is missing from server storage.'
+      });
+    }
+  }
+
+  if (book.fileUrl) {
+    return res.redirect(book.fileUrl);
+  }
+
+  return res.status(404).json({
+    message: 'The book file is unavailable.'
+  });
+}
+
+export async function previewBook(req, res) {
+  const book = await Book.findById(req.params.id);
+
+  if (!book || !book.published) {
+    return res.status(404).json({ message: 'Book not found.' });
+  }
+
+  if (book.storageKey) {
+    const previewUrl = await createLibraryPreviewUrl(
+      book.storageKey,
+      book.originalFileName || `${book.title}.pdf`
+    );
+
+    return res.redirect(previewUrl);
+  }
+
+  if (book.filePath) {
+    try {
+      await fs.access(book.filePath);
+
+      return res.sendFile(path.resolve(book.filePath), {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'inline'
+        }
+      });
     } catch {
       return res.status(404).json({
         message: 'The book file is missing from server storage.'

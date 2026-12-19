@@ -5,7 +5,8 @@ import {
   createBook,
   completeBookUpload,
   deleteBook,
-  downloadBook
+  downloadBook,
+  previewBook
 } from '../controllers/libraryController.js';
 import { protect, adminOnly } from '../middleware/auth.js';
 import { createLibraryUploadUrl } from '../services/tigrisLibraryService.js';
@@ -14,6 +15,7 @@ const r = Router();
 
 r.get('/books', listBooks);
 r.get('/books/:id/download', downloadBook);
+r.get('/books/:id/preview', previewBook);
 
 r.post('/books/upload-url', protect, adminOnly, async (req, res) => {
   try {

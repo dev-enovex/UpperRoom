@@ -35,7 +35,15 @@ export default function Library() {
   }
 
   const apiOrigin=(api.defaults.baseURL||'http://localhost:5000/api').replace(/\/api\/?$/,'');
-  const getDownloadHref=book=>{const target=book.downloadUrl||book.fileUrl||'';return target.startsWith('http')?target:`${apiOrigin}${target}`;};
+  const getBookHref = (book, action) => {
+  const target = book._id
+    ? `/api/library/books/${book._id}/${action}`
+    : book.downloadUrl || book.fileUrl || '';
+
+  return target.startsWith('http')
+    ? target
+    : `${apiOrigin}${target}`;
+};
 
     return (
     <>
@@ -66,7 +74,26 @@ export default function Library() {
         {activeCategory && <div className={styles.topics}><button className={subcategory === 'All topics' ? styles.topicActive : ''} onClick={()=>setSubcategory('All topics')}>All topics</button>{topics.map(topic=><button key={topic} className={subcategory === topic ? styles.topicActive : ''} onClick={()=>setSubcategory(topic)}>{topic}</button>)}</div>}
         {error && <p className={styles.notice}>{error}</p>}
         {loading ? <div className={styles.empty}>Loading the library catalogue…</div> :
-          visibleBooks.length ? <div className={styles.bookGrid}>{visibleBooks.map(book=><article className={styles.book} key={book._id}><div className={styles.bookCover}>{book.coverImage ? <img src={book.coverImage} alt=""/> : <BookOpen size={34}/>}</div><div className={styles.bookInfo}><span>{book.category}</span><h3>{book.title}</h3><p>{book.author || 'Author details to be provided'}</p><small>{book.subcategory}</small>{book.description&&<p className={styles.description}>{book.description}</p>}<a href={getDownloadHref(book)} target="_blank" rel="noreferrer">Download / access book <ExternalLink size={14}/></a></div></article>)}</div>
+          visibleBooks.length ? <div className={styles.bookGrid}>{visibleBooks.map(book=><article className={styles.book} key={book._id}><div className={styles.bookCover}>{book.coverImage ? <img src={book.coverImage} alt=""/> : <BookOpen size={34}/>}</div><div className={styles.bookInfo}><span>{book.category}</span><h3>{book.title}</h3><p>{book.author || 'Author details to be provided'}</p><small>{book.subcategory}</small>{book.description&&<p className={styles.description}>{book.description}</p>}<div className={styles.bookActions}>
+  <a
+    href={getBookHref(book, 'preview')}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <BookOpen size={14} />
+    Access Book
+  </a>
+
+  <a
+    href={getBookHref(book, 'download')}
+    target="_blank"
+    rel="noopener noreferrer"
+    download
+  >
+    <ExternalLink size={14} />
+    Download PDF
+  </a>
+</div></div></article>)}</div>
           : <div className={styles.empty}><BookOpen size={30}/><h3>{query || category !== 'All categories' || subcategory !== 'All topics' ? 'No matching books yet' : 'The library is being populated'}</h3><p>Our subject areas are ready. Book titles and reading files will appear here as the Upper Room team adds approved resources to the catalogue.</p><span>Check back as the collection grows.</span></div>}
       </div>
     </div>

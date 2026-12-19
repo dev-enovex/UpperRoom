@@ -103,6 +103,27 @@ export async function createLibraryDownloadUrl(storageKey, fileName) {
   return getSignedUrl(client, command, { expiresIn: 300 });
 }
 
+export async function createLibraryPreviewUrl(storageKey, fileName) {
+  if (!isValidLibraryStorageKey(storageKey)) {
+    throw new Error('Invalid library storage key.');
+  }
+
+  const safeName = String(fileName || 'book.pdf')
+    .replace(/[\\/\r\n"]/g, '_');
+
+  const client = getTigrisClient();
+  const bucket = getTigrisBucket();
+
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: storageKey,
+    ResponseContentType: 'application/pdf',
+    ResponseContentDisposition: `inline; filename="${safeName}"`
+  });
+
+  return getSignedUrl(client, command, { expiresIn: 300 });
+}
+
 export async function deleteLibraryObject(storageKey) {
   if (!isValidLibraryStorageKey(storageKey)) return;
 
