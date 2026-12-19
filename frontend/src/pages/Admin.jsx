@@ -6,18 +6,34 @@ import styles from './Admin.module.css';
 import AcademyAssessments from './AcademyAssessments';
 import MediaManager from './MediaManager';
 import TestimonyManager from './TestimonyManager';
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Upload,
+  Images,
+  MessageSquareQuote,
+  BookOpen,
+  GraduationCap,
+  ClipboardList,
+  Users,
+  ClipboardCheck,
+  ArrowRight,
+  RefreshCw,
+  Sparkles,
+  X,
+} from 'lucide-react';
 
 const navigation = [
-  { key: 'overview', label: 'Overview', icon: 'â–¦' },
-  { key: 'events', label: 'Events', icon: 'â—·' },
-  { key: 'media-upload', label: 'Media Upload', icon: 'â†‘' },
-  { key: 'uploaded-media', label: 'Uploaded Media', icon: 'â–§' },
-  { key: 'testimonies', label: 'Testimony Manager', icon: 'âœ¦' },
-  { key: 'library', label: 'Book Library', icon: 'â–¤' },
-  { key: 'courses', label: 'Academy Courses', icon: 'â—‡' },
-  { key: 'academy', label: 'Enrolments', icon: 'â™™' },
-  { key: 'users', label: 'Users', icon: 'U' },
-  { key: 'assessments', label: 'Assessments', icon: 'âœŽ' },
+  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'events', label: 'Events', icon: CalendarDays },
+  { key: 'media-upload', label: 'Media Upload', icon: Upload },
+  { key: 'uploaded-media', label: 'Uploaded Media', icon: Images },
+  { key: 'testimonies', label: 'Testimony Manager', icon: MessageSquareQuote },
+  { key: 'library', label: 'Book Library', icon: BookOpen },
+  { key: 'courses', label: 'Academy Courses', icon: GraduationCap },
+  { key: 'academy', label: 'Enrolments', icon: ClipboardList },
+  { key: 'users', label: 'Users', icon: Users },
+  { key: 'assessments', label: 'Assessments', icon: ClipboardCheck },
 ];
 
 const emptyEvent = {
@@ -496,7 +512,9 @@ async function submitCourse(event) {
                 tab === item.key ? styles.activeNav : ''
               }`}
             >
-              <span className={styles.navIcon}>{item.icon}</span>
+              <span className={styles.navIcon}>
+  <item.icon size={18} strokeWidth={1.8} />
+</span>
               <span>{item.label}</span>
 
               {item.key === 'academy' && newEnrolments > 0 && (
@@ -508,7 +526,9 @@ async function submitCourse(event) {
 
         <div className={styles.sidebarBottom}>
           <div className={styles.sidebarNote}>
-            <span className={styles.noteIcon}>ðŸ“š</span>
+            <span className={styles.noteIcon}>
+  <BookOpen size={18} />
+</span>
             <strong>Kingdom impact starts here.</strong>
             <p>Manage the UpperRoom SOAR digital experience.</p>
           </div>
@@ -538,7 +558,9 @@ async function submitCourse(event) {
           {message && (
             <div className={styles.notice}>
               <span>{message}</span>
-              <button type="button" onClick={() => setMessage('')}>Ã—</button>
+              <button type="button" onClick={() => setMessage('')}>
+  <X size={18} />
+</button>
             </div>
           )}
 
@@ -553,47 +575,56 @@ async function submitCourse(event) {
                     UpperRoom SOAR website.
                   </p>
                 </div>
-                <div className={styles.welcomeDecoration}>ðŸ§‘â€ðŸ«</div>
+                <div className={styles.welcomeDecoration}>
+  <Sparkles size={32} strokeWidth={1.5} />
+</div>
               </div>
 
               <div className={styles.statsGrid}>
-                <article className={styles.statCard}>
-                  <div className={styles.statTop}>
-                    <span>Total Events</span>
-                    <span className={styles.statIcon}>â—·</span>
-                  </div>
-                  <strong>{loading ? 'â€”' : events.length}</strong>
-                  <small>{publishedEvents} published events</small>
-                </article>
+  <article className={styles.statCard}>
+    <div className={styles.statTop}>
+      <span>Total Events</span>
+      <span className={styles.statIcon}>
+        <CalendarDays size={20} />
+      </span>
+    </div>
+    <strong>{loading ? '—' : events.length}</strong>
+    <small>{publishedEvents} published events</small>
+  </article>
 
-                <article className={styles.statCard}>
-                  <div className={styles.statTop}>
-                    <span>Library Resources</span>
-                    <span className={styles.statIcon}>â–¤</span>
-                  </div>
-                  <strong>{loading ? 'â€”' : books.length}</strong>
-                  <small>Books available in your library</small>
-                </article>
+  <article className={styles.statCard}>
+    <div className={styles.statTop}>
+      <span>Library Resources</span>
+      <span className={styles.statIcon}>
+        <BookOpen size={20} />
+      </span>
+    </div>
+    <strong>{loading ? '—' : books.length}</strong>
+    <small>Books available in your library</small>
+  </article>
 
-                <article className={styles.statCard}>
-                  <div className={styles.statTop}>
-                    <span>Academy Courses</span>
-                    <span className={styles.statIcon}>â—‡</span>
-                  </div>
-                  <strong>{loading ? 'â€”' : courses.length}</strong>
-                  <small>Published learning programmes</small>
-                </article>
+  <article className={styles.statCard}>
+    <div className={styles.statTop}>
+      <span>Academy Courses</span>
+      <span className={styles.statIcon}>
+        <GraduationCap size={20} />
+      </span>
+    </div>
+    <strong>{loading ? '—' : courses.length}</strong>
+    <small>Published learning programmes</small>
+  </article>
 
-                <article className={styles.statCard}>
-                  <div className={styles.statTop}>
-                    <span>Enrolment Enquiries</span>
-                    <span className={styles.statIcon}>â™™</span>
-                  </div>
-                  <strong>{loading ? 'â€”' : enrollments.length}</strong>
-                  <small>{newEnrolments} awaiting follow-up</small>
-                </article>
-              </div>
-
+  <article className={styles.statCard}>
+    <div className={styles.statTop}>
+      <span>Enrolment Enquiries</span>
+      <span className={styles.statIcon}>
+        <ClipboardList size={20} />
+      </span>
+    </div>
+    <strong>{loading ? '—' : enrollments.length}</strong>
+    <small>{newEnrolments} awaiting follow-up</small>
+  </article>
+</div>
               <div className={styles.overviewGrid}>
                 <section className={styles.panel}>
                   <div className={styles.panelHeading}>
@@ -604,37 +635,37 @@ async function submitCourse(event) {
                   </div>
 
                   <div className={styles.quickActions}>
-                    <button type="button" onClick={() => openTab('events')}>
-                      <span>â—·</span>
-                      <strong>Create an event</strong>
-                      <small>Add a new event to the website</small>
-                      <b>â†’</b>
-                    </button>
+  <button type="button" onClick={() => openTab('events')}>
+    <span><CalendarDays size={21} /></span>
+    <strong>Create an event</strong>
+    <small>Add a new event to the website</small>
+    <b><ArrowRight size={16} /></b>
+  </button>
 
-                    <button type="button" onClick={() => openTab('library')}>
-                      <span>â–¤</span>
-                      <strong>Upload a book</strong>
-                      <small>Add a resource to the library</small>
-                      <b>â†’</b>
-                    </button>
+  <button type="button" onClick={() => openTab('library')}>
+    <span><BookOpen size={21} /></span>
+    <strong>Upload a book</strong>
+    <small>Add a resource to the library</small>
+    <b><ArrowRight size={16} /></b>
+  </button>
 
-                    <button type="button" onClick={() => openTab('courses')}>
-                      <span>â—‡</span>
-                      <strong>Publish a course</strong>
-                      <small>Create an Academy programme</small>
-                      <b>â†’</b>
-                    </button>
+  <button type="button" onClick={() => openTab('courses')}>
+    <span><GraduationCap size={21} /></span>
+    <strong>Publish a course</strong>
+    <small>Create an Academy programme</small>
+    <b><ArrowRight size={16} /></b>
+  </button>
 
-                    <button type="button" onClick={() => openTab('academy')}>
-                      <span>â™™</span>
-                      <strong>Review enrolments</strong>
-                      <small>Follow up with interested learners</small>
-                      <b>â†’</b>
-                    </button>
-                  </div>
-                </section>
+    <button type="button" onClick={() => openTab('academy')}>
+    <span><ClipboardList size={21} /></span>
+    <strong>Review enrolments</strong>
+    <small>Follow up with interested learners</small>
+    <b><ArrowRight size={16} /></b>
+  </button>
+</div>
+</section>
 
-                <section className={styles.panel}>
+<section className={styles.panel}>
                   <div className={styles.panelHeading}>
                     <div>
                       <span className={styles.eyebrow}>RECENT ACTIVITY</span>
@@ -645,7 +676,7 @@ async function submitCourse(event) {
                       className={styles.textButton}
                       onClick={() => openTab('events')}
                     >
-                      View all â†’
+                      View all <ArrowRight size={14} />
                     </button>
                   </div>
 
@@ -654,12 +685,12 @@ async function submitCourse(event) {
                       {events.slice(0, 5).map((event) => (
                         <article key={event._id} className={styles.recentItem}>
                           <div className={styles.recentDate}>
-                            {event.date ? new Date(event.date).getDate() : 'â€”'}
+                            {event.date ? new Date(event.date).getDate() : '--'}
                           </div>
                           <div>
                             <strong>{event.title}</strong>
                             <span>
-                              {formatDate(event.date)} Â· {event.venue || 'Venue TBA'}
+                              {formatDate(event.date)} | {event.venue || 'Venue TBA'}
                             </span>
                           </div>
                           <span className={`${styles.status} ${
@@ -674,7 +705,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>â—·</span>
+                      <span><CalendarDays size={24} /></span>
                       <p>No events have been created yet.</p>
                       <button type="button" onClick={() => openTab('events')}>
                         Create your first event
@@ -816,7 +847,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadEvents}
                     >
-                      â†» Refresh
+                      <RefreshCw size={14} /> Refresh
                     </button>
                   </div>
 
@@ -828,7 +859,7 @@ async function submitCourse(event) {
       <strong>{event.title}</strong>
 
       <span>
-        {formatDate(event.date)} Â· {event.venue || 'Venue TBA'}
+        {formatDate(event.date)} | {event.venue || 'Venue TBA'}
       </span>
 
       <div className={styles.eventActions}>
@@ -876,7 +907,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>â—·</span>
+                      <span><CalendarDays size={24} /></span>
                       <p>No events created yet.</p>
                     </div>
                   )}
@@ -1010,7 +1041,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadBooks}
                     >
-                      â†» Refresh
+                      <RefreshCw size={14} /> Refresh
                     </button>
                   </div>
 
@@ -1021,7 +1052,7 @@ async function submitCourse(event) {
                           <div className={styles.recordMain}>
                             <strong>{book.title}</strong>
                             <span>{book.author || 'Author not specified'}</span>
-                            <small>{book.category} Â· {book.subcategory}</small>
+                            <small>{book.category} | {book.subcategory}</small>
                           </div>
                           <button
                             type="button"
@@ -1035,7 +1066,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>â–¤</span>
+                      <span><BookOpen size={24} /></span>
                       <p>No books have been added yet.</p>
                     </div>
                   )}
@@ -1146,7 +1177,7 @@ async function submitCourse(event) {
                       className={styles.refreshButton}
                       onClick={loadCourses}
                     >
-                      â†» Refresh
+                      <RefreshCw size={14} /> Refresh
                     </button>
                   </div>
 
@@ -1158,7 +1189,7 @@ async function submitCourse(event) {
       <strong>{course.title}</strong>
 
       <span>
-        {course.level} Â· {course.lessons?.length || 0} lessons
+        {course.level} | {course.lessons?.length || 0} lessons
       </span>
 
       <small>{course.duration || 'Duration TBA'}</small>
@@ -1243,7 +1274,7 @@ async function submitCourse(event) {
                     </div>
                   ) : (
                     <div className={styles.emptyState}>
-                      <span>â—‡</span>
+                      <span><GraduationCap size={24} /></span>
                       <p>No courses published yet.</p>
                     </div>
                   )}
@@ -1272,7 +1303,7 @@ async function submitCourse(event) {
                     className={styles.refreshButton}
                     onClick={loadEnrollments}
                   >
-                    â†» Refresh
+                    <RefreshCw size={14} /> Refresh
                   </button>
                 </div>
 
@@ -1327,7 +1358,7 @@ async function submitCourse(event) {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <span>â™™</span>
+                    <span><ClipboardList size={24} /></span>
                     <p>No Academy enrolment enquiries yet.</p>
                   </div>
                 )}
