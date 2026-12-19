@@ -45,17 +45,9 @@ const allTracks = tracks.map((track) => {
     : track;
 });
 
-const selectedCourseId = searchParams.get('courseId');
-const selectedCourseTitle = searchParams.get('courseTitle');
+const displayedTracks = allTracks;
 
-const displayedTracks =
-  user && (selectedCourseId || selectedCourseTitle)
-    ? allTracks.filter((course) =>
-        selectedCourseId
-          ? course.courseId === selectedCourseId
-          : course.title === selectedCourseTitle
-      )
-    : allTracks;
+
 useEffect(() => {
   const courseId = searchParams.get('courseId');
   const courseTitle = searchParams.get('courseTitle');
